@@ -10,8 +10,8 @@ window.Scales = window.Scales || {};
     { href: '#/explore/chords', title: 'Chords', icon: 'chord' },
     { href: '#/explore/fretboard', title: 'Fretboard', icon: 'fret' },
     { title: 'Songs', icon: 'song', soon: true },
-    { title: 'Metronome', icon: 'metro', soon: true },
-    { title: 'Rhythm', icon: 'rhythm', soon: true },
+    { href: '#/explore/metronome', title: 'Metronome', icon: 'metro' },
+    { href: '#/explore/rhythm', title: 'Rhythm', icon: 'rhythm' },
   ];
 
   const R_IN = 112;

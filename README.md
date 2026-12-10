@@ -14,7 +14,7 @@ The app opens on one big circle. Each slice opens a free tool (Scales, Chords, F
 A step-by-step path, unit by unit, like a game:
 
 - Short lessons, each followed by exercises (pick the answer, click the notes on the circle, tap the rhythm, recognize by ear)
-- XP, 1 to 3 stars per lesson, daily streaks and badges
+- XP and levels, 1 to 3 stars per lesson, and badges
 - Units unlock one after another
 - A **Review** mode that brings back the questions you got wrong
 
@@ -22,9 +22,9 @@ A step-by-step path, unit by unit, like a game:
 All the tools, open at any time with no exercises:
 
 - **Scale and mode circle:** choose a root and a scale or mode, see the notes and intervals, and listen to them
-- **Chord circle:** triads, 7th chords and more, with the chord tones joined on the circle and the fretboard beside it; play the chord or each note on its own
+- **Chord circle:** triads, 7th chords and more, with the chord tones on the circle and the fretboard beside it; play the chord or each note on its own
 - **Guitar fretboard:** the selected scale or chord shown on the neck
-- **Rhythm clock:** one turn of the circle equals one bar, and a hand sweeps around while each hit lights up and sounds; includes example rhythms (4/4, 3/4, 6/8, swing, tresillo, clave, bossa nova…)
+- **Rhythm builder:** one turn of the circle equals one bar, and a hand sweeps around while each hit lights up and sounds. Build your own rhythms by clicking the dots; each ring is a sound with its own number of steps, so you can make polyrhythms (3 against 2, 4 against 3…). Starts from examples (4/4, 3/4, 6/8, 7/8, rock, shuffle, tresillo, clave, bossa nova…), and you can save your own.
 - **Metronome:** tempo, accents, subdivisions and tap tempo
 - **Root note reference songs:** a well-known song for each key, to help you remember how each root note sounds
 
@@ -53,7 +53,7 @@ python -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
-Currently available: the **Scales & Modes** circle, the **Chords** circle and the **Fretboard**, all with sound. The **Learn** path, the rhythm clock and the metronome are next (see the [roadmap](ROADMAP.md)).
+Currently available: **Scales & Modes**, **Chords**, the **Fretboard**, the **Metronome** and the **Rhythm Builder** (with polyrhythms), all with sound. The **Learn** lessons and the root note songs are next (see the [roadmap](ROADMAP.md)).
 
 ## Project structure
 
@@ -62,8 +62,10 @@ index.html            App page
 css/style.css         Theme and layout
 js/theory.js          Notes, intervals, scales, modes, chords
 js/audio.js           Plucked-string sound engine (Web Audio API)
-js/state.js           Settings and progress, saved locally
-js/ui/                Circle, fretboard and shared controls
+js/state.js           Settings, progress and levels, saved locally
+js/loop.js            Precise timing loop (metronome, rhythms)
+js/rhythms.js         Sounds and example rhythms for the rhythm builder
+js/ui/                Circle, fretboard, rhythm clock and shared controls
 js/views/             Screens: home circle, Learn and each tool
 js/app.js             Navigation
 ```

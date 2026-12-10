@@ -12,7 +12,10 @@ window.Scales = window.Scales || {};
     naming: 'letters', // 'letters' (C D E) or 'solfege' (Do Ré Mi)
     fretLabels: 'notes', // 'notes' or 'intervals'
     fretShow: 'scale', // fretboard tool: 'all', 'scale' or 'chord'
-    volume: 0.8,
+    metro: { bpm: 90, sig: '4/4', sub: 1, accent: true },
+    rhythmId: '44',
+    rhythmWork: null, // the rhythm being edited in the builder
+    myRhythms: [], // rhythms saved by the user
     progress: { xp: 0, streak: 0, lastDay: null, lessons: {} },
   };
 

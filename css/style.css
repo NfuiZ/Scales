@@ -79,8 +79,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: border-color .2s var(--ease);
 }
 .chip:hover { border-color: var(--ink); }
-.volume { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-.volume input { width: 80px; accent-color: var(--ink-soft); }
 
 main { max-width: 1240px; margin: 0 auto; padding: 24px; }
 
@@ -308,3 +306,80 @@ a.slice:hover .icf { fill: var(--surface); }
 .xp.big .xp-level { font-size: 1rem; padding: 4px 12px; }
 .xp.big .xp-track { width: min(360px, 60vw); height: 16px; }
 @media (max-width: 760px) { .topbar .xp-text { display: none; } }
+
+/* ---- Rhythm clock, metronome & rhythm builder ---------------------------- */
+
+.clock-wrap { width: 100%; max-width: 470px; margin-top: 6px; }
+.clock-view svg { width: 100%; height: auto; display: block; user-select: none; }
+.clock-view text { text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+.clock-view .count { fill: var(--muted); font-size: 13px; transition: fill .15s var(--ease); }
+.clock-view .count.beat { fill: var(--ink); font-size: 17px; font-weight: 800; }
+.clock-view .count.playing { fill: var(--ink); text-decoration: underline; }
+.clock-view .spoke { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.clock-view .track { fill: none; stroke: var(--line); stroke-width: 2; }
+.clock-view .step .dot { transition: transform .12s var(--ease), stroke-width .12s var(--ease); }
+.clock-view .step.rest .dot { fill: var(--line-strong); }
+.clock-view .step.hit .dot { fill: var(--c); stroke: var(--ink); stroke-width: 1.5; }
+.clock-view .step.hit.accent .dot { stroke-width: 3; }
+.clock-view .step.playing .dot { transform: scale(1.35); }
+.clock-view .step.hit.playing .dot { stroke-width: 3; }
+.clock-view .ring.muted .step.hit .dot { fill: var(--surface); stroke-dasharray: 3 2; }
+.clock-view.editable .step { cursor: pointer; }
+.clock-view .step .target { fill: transparent; }
+.clock-view.editable .step:hover .target { fill: var(--c); opacity: .3; }
+.clock-view .hand { pointer-events: none; }
+.clock-view .hand line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.clock-view .hand circle { fill: var(--ink); }
+.clock-view .hand.hidden { display: none; }
+.clock-view .clock-title { fill: var(--ink); font-size: 34px; font-weight: 800; paint-order: stroke; stroke: var(--surface); stroke-width: 6px; pointer-events: none; }
+.clock-view .clock-sub { fill: var(--ink-soft); font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; pointer-events: none; }
+
+.btn.big-play { margin-top: 10px; padding: 11px 34px; font-size: 1.15rem; background: var(--deg-1); }
+.btn.big-play:hover { background: #f2c93f; }
+.btn.big-play.on { background: var(--ink); color: #fff; }
+.btn.small { padding: 4px 10px; font-size: .9rem; min-width: 34px; }
+.btn.small.on { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.tempo { display: grid; gap: 10px; margin-top: 16px; width: 100%; max-width: 460px; }
+.tempo-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tempo-row input[type=range] { flex: 1; accent-color: var(--ink-soft); }
+.tempo-name { color: var(--ink-soft); font-weight: 600; margin-right: auto; }
+
+.side-panel {
+  display: flex; flex-direction: column; gap: 10px; align-self: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+}
+.side-panel .picker-label { width: auto; padding: 6px 0 0; }
+.side-panel .segmented { flex-wrap: wrap; }
+.side-panel .hint { margin: 0; }
+
+.edited {
+  font-size: .75rem; font-weight: 700; vertical-align: middle; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-soft);
+}
+.edited[hidden] { display: none; }
+
+.ring-list { display: grid; gap: 8px; }
+.ring-card {
+  display: grid; gap: 6px; padding: 8px 10px; border-radius: 12px;
+  border: 1px solid var(--line-strong); border-left: 6px solid var(--c);
+}
+.ring-card.muted { opacity: .6; }
+.ring-top, .ring-bottom { display: flex; align-items: center; gap: 6px; }
+.ring-top select {
+  flex: 1; min-width: 0; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: var(--surface); font: inherit; font-weight: 600; color: var(--ink);
+}
+.ring-bottom b { min-width: 22px; text-align: center; }
+.ring-bottom .hint { margin-right: 2px; }
+.btn.small.icon { min-width: 30px; padding: 4px 6px; }
+
+.save-row { display: flex; gap: 6px; }
+.save-row input {
+  flex: 1; min-width: 0; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line-strong);
+  font: inherit; color: var(--ink); background: var(--surface);
+}
+.save-row [hidden] { display: none; }
+.count-line { margin: 0; font-size: 1.05rem; line-height: 1.8; color: var(--muted); word-spacing: 4px; }
+.count-line .beat { color: var(--ink); font-weight: 800; }

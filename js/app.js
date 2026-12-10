@@ -10,27 +10,27 @@ window.Scales = window.Scales || {};
     'explore/scales': S.views.scales,
     'explore/chords': S.views.chords,
     'explore/fretboard': S.views.fretboard,
+    'explore/metronome': S.views.metronome,
+    'explore/rhythm': S.views.rhythm,
   };
 
   const main = document.getElementById('app');
+  let cleanup = null;
 
   function route() {
     S.audio.stopAll();
+    S.stopAllLoops();
+    if (cleanup) cleanup();
     const path = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
     const view = ROUTES[path] || ROUTES[''];
     main.innerHTML = '';
     main.className = 'view-' + (path.replace('/', '-') || 'home');
-    view(main);
-    document.querySelectorAll('[data-nav]').forEach((a) => {
-      a.classList.toggle('active', path === a.dataset.nav || path.startsWith(a.dataset.nav + '/'));
-    });
+    cleanup = view(main) || null; // a view may return a cleanup function
     window.scrollTo(0, 0);
   }
 
   function updateTopbar() {
-    const p = S.state.progress;
     document.getElementById('topbar-xp').innerHTML = S.xpBarHtml(false);
-    document.getElementById('stat-streak').textContent = p.streak;
     document.getElementById('naming-toggle').textContent = S.state.naming === 'solfege' ? 'Do Ré Mi' : 'C D E';
   }
 
@@ -38,14 +38,6 @@ window.Scales = window.Scales || {};
     S.setState({ naming: S.state.naming === 'solfege' ? 'letters' : 'solfege' });
     updateTopbar();
     route(); // redraw the current view with the new names
-  });
-
-  const volume = document.getElementById('volume');
-  volume.value = S.state.volume;
-  S.audio.setVolume(+S.state.volume);
-  volume.addEventListener('input', () => {
-    S.audio.setVolume(+volume.value);
-    S.setState({ volume: +volume.value });
   });
 
   window.addEventListener('hashchange', route);

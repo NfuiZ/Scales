@@ -144,20 +144,102 @@ window.Scales = window.Scales || {};
     if (opts.onDone) at(t0 + (steps.length - 1) * stepTime + lastLen, opts.onDone);
   }
 
-  /** Short metronome click (used by the metronome and rhythm clock). */
-  function click(when, accent) {
+  /**
+   * Metronome click. level: 'accent' (first beat), 'beat' or 'sub' (subdivision).
+   */
+  function click(when, level = 'beat') {
     ensure();
     const t = when ?? now();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.frequency.value = accent ? 1600 : 1000;
+    const freq = { accent: 1760, beat: 1175, sub: 880 }[level] || 1175;
+    const peak = { accent: 0.6, beat: 0.42, sub: 0.18 }[level] || 0.42;
+    osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(accent ? 0.6 : 0.35, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(peak, t + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
     osc.connect(gain);
     gain.connect(master);
     osc.start(t);
     osc.stop(t + 0.06);
+  }
+
+  // ---- Synthesized drums (for the rhythm clock) -------------------------
+
+  let noise = null;
+  function noiseBuffer() {
+    if (!noise) {
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noise;
+  }
+
+  function envelope(t, peak, decay) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    g.connect(master);
+    return g;
+  }
+
+  function noiseHit(t, filterType, freq, peak, decay) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer();
+    const f = ctx.createBiquadFilter();
+    f.type = filterType;
+    f.frequency.value = freq;
+    src.connect(f);
+    f.connect(envelope(t, peak, decay));
+    src.start(t);
+    src.stop(t + decay + 0.02);
+  }
+
+  function toneHit(t, type, f0, f1, peak, decay) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + decay * 0.6);
+    osc.connect(envelope(t, peak, decay));
+    osc.start(t);
+    osc.stop(t + decay + 0.02);
+  }
+
+  /** Play a drum sound: 'kick', 'snare', 'hat' or 'clave'. */
+  function drum(name, when, accent = false) {
+    ensure();
+    const t = when ?? now();
+    const a = accent ? 1 : 0.75;
+    if (name === 'kick') {
+      toneHit(t, 'sine', 140, 45, 0.9 * a, 0.32);
+    } else if (name === 'snare') {
+      noiseHit(t, 'highpass', 1200, 0.45 * a, 0.16);
+      toneHit(t, 'triangle', 190, 150, 0.25 * a, 0.09);
+    } else if (name === 'hat') {
+      noiseHit(t, 'highpass', 7000, 0.22 * a, 0.045);
+    } else if (name === 'clave') {
+      toneHit(t, 'sine', 2300, null, 0.45 * a, 0.07);
+    } else if (name === 'tom') {
+      toneHit(t, 'sine', 220, 130, 0.7 * a, 0.3);
+    } else if (name === 'cowbell') {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 900;
+      bp.Q.value = 2;
+      bp.connect(envelope(t, 0.35 * a, 0.22));
+      for (const f of [540, 800]) {
+        const osc = ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.value = f;
+        osc.connect(bp);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+    } else if (name === 'shaker') {
+      noiseHit(t, 'bandpass', 5000, 0.2 * a, 0.07);
+    }
   }
 
   /** Stop every sound and pending visual callback. */
@@ -180,5 +262,9 @@ window.Scales = window.Scales || {};
     if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.02);
   }
 
-  S.audio = { ensure, playNote, playChord, playSequence, click, stopAll, setVolume, now: () => now() };
+  S.audio = {
+    ensure, playNote, playChord, playSequence, click, drum, stopAll, setVolume,
+    now: () => now(),
+    time: () => (ctx ? ctx.currentTime : 0),
+  };
 })(window.Scales);

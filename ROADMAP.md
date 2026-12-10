@@ -10,22 +10,23 @@
 ## Phase 1: Music core
 - [x] Music theory engine: notes, intervals, scales, modes, chords (with correct note spelling: C♯ vs D♭)
 - [x] Audio engine: plucked-guitar synthesis, single notes, scales, chords (strummed and arpeggiated)
-- [ ] Precise timing scheduler (shared by the metronome and the rhythms)
+- [x] Precise timing scheduler (shared by the metronome and the rhythms)
+- [x] Synthesized drum sounds (kick, snare, hi-hat, clave, tom, cowbell, shaker) and metronome clicks
 
 ## Phase 2: Explore (free tools)
 - [x] **Scale and mode circle**: root at the top, highlighted notes, interval labels, click a note to hear it, play the whole scale
   - Major, natural / harmonic / melodic minor, the 7 modes, pentatonics, blues
-- [x] **Chord circle**: triads, 7th chords, sus, add9…; chord tones joined on the circle; strum or play each note on its own
+- [x] **Chord circle**: triads, 7th chords, sus, add9…; chord tones on the circle, coloured by degree; strum or play each note on its own
 - [x] **Guitar fretboard**: standard tuning, shows the selected scale or chord, click a fret to hear it, root note highlighted
-- [ ] **Rhythm clock**: a circle split into beats and subdivisions, an animated hand, hits that light up and sound
-  - Examples: 4/4, 3/4, 6/8, swing, shuffle, tresillo, son clave, bossa nova, 5/4, 7/8
-- [ ] **Metronome**: BPM, time signature, accent on beat 1, subdivisions, tap tempo
+- [x] **Rhythm builder**: a clock where one turn is one bar; up to 4 rings, each a sound with its own number of steps (polyrhythms); click a dot to add a hit, an accent, or remove it; beats per bar, tempo, mute; save your own rhythms
+  - Starting points: 4/4, 3/4, 6/8, 5/4, 7/8, rock beat, shuffle, tresillo, son clave, bossa nova, 6/8 bell, polyrhythms 3:2, 4:3, 5:4 and 3:2:4, or an empty bar
+- [x] **Metronome**: BPM, time signature, accent on beat 1, subdivisions, tap tempo, tempo names (Andante, Allegro…)
 - [ ] **Root note reference songs**: a well-known song for each of the 12 major and 12 minor keys, with a root drone to compare against (keys checked and easy to edit)
 
 ## Phase 3: Learn (guided path)
 - [ ] Learning path screen (a map of units and lessons, with locked and unlocked states); the layout exists, lessons are not wired yet
 - [ ] Lesson player: a short explanation, then 5 to 10 exercises, then results
-- [ ] Progression: XP, stars, levels, daily streak, badges, saved locally
+- [ ] Progression: XP, stars, levels, badges, saved locally (the level and XP bar exist; nothing gives XP yet)
 - [ ] Review mode (spaced repetition of mistakes)
 
 ### Units
