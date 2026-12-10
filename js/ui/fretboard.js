@@ -62,7 +62,7 @@ window.Scales = window.Scales || {};
 
     container.addEventListener('click', (e) => {
       const hit = e.target.closest('[data-midi]');
-      if (hit && onNoteClick) onNoteClick(+hit.dataset.midi);
+      if (hit && onNoteClick) onNoteClick(+hit.dataset.midi, +hit.dataset.string, +hit.dataset.fret);
     });
 
     /**
@@ -99,7 +99,7 @@ window.Scales = window.Scales || {};
           const c = stringAt(s);
           const a0 = f === 0 ? NUT - 52 : fretAt(f - 1);
           const a1 = f === 0 ? NUT - 4 : fretAt(f);
-          svg += `<g data-midi="${midi}" class="fret-cell">${rect(a0, a1, c - GAP / 2, c + GAP / 2, 'hit')}`;
+          svg += `<g data-midi="${midi}" data-string="${s}" data-fret="${f}" class="fret-cell">${rect(a0, a1, c - GAP / 2, c + GAP / 2, 'hit')}`;
 
           const p = set && set.positions.find((x) => x.active && x.pc === pc);
           if (p) {

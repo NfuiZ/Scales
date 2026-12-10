@@ -24,9 +24,10 @@
 - [x] **Root note reference songs**: a well-known piece for each of the 12 major and 12 minor keys, picked on a circle of fifths (with relative minors and key signatures); root drone, root note, chord and scale to compare against; list easy to edit in `js/songs.js`
 
 ## Phase 3: Learn (guided path)
-- [ ] Learning path screen (a map of units and lessons, with locked and unlocked states); the layout exists, lessons are not wired yet
-- [ ] Lesson player: a short explanation, then 5 to 10 exercises, then results
-- [ ] Progression: XP, stars, levels, badges, saved locally (the level and XP bar exist; nothing gives XP yet)
+- [x] Learning path screen: 9 units, 23 lessons, locked until the lesson before earns a star
+- [x] Lesson player: a short explanation, then 6 to 8 random exercises with feedback, then results (keyboard: 1-4, Enter, Space)
+- [x] Progression: XP (5 per right answer, 10 per new star), 1 to 3 stars per lesson, levels, saved locally
+- [ ] Badges
 - [ ] Review mode (spaced repetition of mistakes)
 
 ### Units
@@ -41,12 +42,12 @@
 9. Find the root of a song
 
 ### Exercise types
-- [ ] Multiple choice (name the interval, scale or chord)
-- [ ] Build it on the circle (click the notes of a scale or chord)
-- [ ] Find it on the fretboard
-- [ ] Ear training (hear it, then identify it)
-- [ ] Tap the rhythm (scored on timing accuracy)
-- [ ] Find the root (a drone and a reference song)
+- [x] Multiple choice (name the interval, scale or chord)
+- [x] Build it on the circle (click the notes of a scale or chord)
+- [x] Find it on the fretboard
+- [x] Ear training (hear it, then identify it): intervals, scales, modes, chords, beats, subdivisions
+- [x] Tap the rhythm (scored on timing accuracy)
+- [x] Find the root (hear a chord progression, compare with drones)
 
 ## Phase 4: Polish and release
 - [ ] Animations, sound effects, and feedback for correct and wrong answers

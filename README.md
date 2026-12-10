@@ -53,7 +53,7 @@ python -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
-Currently available: **Scales & Modes**, **Chords**, the **Fretboard**, the **Metronome**, the **Rhythm Builder** (with polyrhythms) and the **Root note songs**, all with sound. The **Learn** lessons are next (see the [roadmap](ROADMAP.md)).
+Currently available: **Scales & Modes**, **Chords**, the **Fretboard**, the **Metronome**, the **Rhythm Builder** (with polyrhythms) and the **Root note songs**, all with sound. The **Learn** path has 23 lessons in 9 units. Next: badges, a review mode and the Windows app (see the [roadmap](ROADMAP.md)).
 
 ## Project structure
 
@@ -66,6 +66,8 @@ js/state.js           Settings, progress and levels, saved locally
 js/loop.js            Precise timing loop (metronome, rhythms)
 js/rhythms.js         Sounds and example rhythms for the rhythm builder
 js/songs.js           Reference songs for each key (easy to edit)
+js/exercises.js       Exercise generators (questions are random each time)
+js/lessons.js         Learn path: units and lessons
 js/ui/                Circle, fretboard, rhythm clock and shared controls
 js/views/             Screens: home circle, Learn and each tool
 js/app.js             Navigation

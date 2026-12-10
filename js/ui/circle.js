@@ -27,7 +27,7 @@ window.Scales = window.Scales || {};
       if (node && onNoteClick) onNoteClick(+node.dataset.pos);
     });
 
-    function render({ set, naming, center = {} }) {
+    function render({ set, naming, center = {}, hideIntervals = false }) {
       const T = S.theory;
       let svg = `<svg viewBox="-208 -208 416 416" role="img" aria-label="${center.title || ''}">
         <circle r="${R_NODE}" class="ring"/>`;
@@ -37,7 +37,7 @@ window.Scales = window.Scales || {};
         svg += `<text class="semi" x="${x}" y="${y}">${pos}</text>`;
       }
 
-      for (const p of set.positions.filter((q) => q.active)) {
+      for (const p of set.positions.filter((q) => q.active && !hideIntervals)) {
         const [x, y] = point(p.pos, R_IVL);
         svg += `<text class="ivl" x="${x}" y="${y}">${T.intervalLabel(p.interval.name)}</text>`;
       }
