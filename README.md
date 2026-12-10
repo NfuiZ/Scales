@@ -50,3 +50,7 @@ Then open <http://localhost:8000> in your browser.
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md).
+
+## License
+
+Scales is free software, released under the [GNU General Public License v3.0](LICENSE). You may use, study, share and modify it. Any modified version you distribute must also be released under the GPL-3.0.
