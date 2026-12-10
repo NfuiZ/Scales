@@ -9,7 +9,7 @@ window.Scales = window.Scales || {};
     { href: '#/explore/scales', title: 'Scales', icon: 'scale' },
     { href: '#/explore/chords', title: 'Chords', icon: 'chord' },
     { href: '#/explore/fretboard', title: 'Fretboard', icon: 'fret' },
-    { title: 'Songs', icon: 'song', soon: true },
+    { href: '#/explore/songs', title: 'Songs', icon: 'song' },
     { href: '#/explore/metronome', title: 'Metronome', icon: 'metro' },
     { href: '#/explore/rhythm', title: 'Rhythm', icon: 'rhythm' },
   ];

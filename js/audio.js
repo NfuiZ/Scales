@@ -242,10 +242,55 @@ window.Scales = window.Scales || {};
     }
   }
 
+  // ---- Drone ---------------------------------------------------------------
+
+  const drones = new Set();
+
+  /**
+   * A soft, sustained note (root + octave) to sing or play against.
+   * Returns a function that fades it out.
+   */
+  function drone(midi) {
+    ensure();
+    const t = now();
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1100;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.6);
+    lp.connect(g);
+    g.connect(master);
+    const oscs = [[f, 'sawtooth', 0.5], [f * 1.003, 'sawtooth', 0.5], [f / 2, 'triangle', 1]].map(([freq, type, level]) => {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      og.gain.value = level;
+      o.connect(og);
+      og.connect(lp);
+      o.start(t);
+      return o;
+    });
+    function stop() {
+      if (!drones.has(stop)) return;
+      drones.delete(stop);
+      const t1 = ctx.currentTime;
+      g.gain.cancelScheduledValues(t1);
+      g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.3);
+      oscs.forEach((o) => o.stop(t1 + 0.35));
+    }
+    drones.add(stop);
+    return stop;
+  }
+
   /** Stop every sound and pending visual callback. */
   function stopAll() {
     timers.forEach(clearTimeout);
     timers.clear();
+    [...drones].forEach((stop) => stop());
     if (!ctx) return;
     const t = ctx.currentTime;
     activeVoices.forEach(({ src, gain }) => {
@@ -263,7 +308,7 @@ window.Scales = window.Scales || {};
   }
 
   S.audio = {
-    ensure, playNote, playChord, playSequence, click, drum, stopAll, setVolume,
+    ensure, playNote, playChord, playSequence, click, drum, drone, stopAll, setVolume,
     now: () => now(),
     time: () => (ctx ? ctx.currentTime : 0),
   };

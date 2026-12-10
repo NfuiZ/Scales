@@ -16,6 +16,8 @@ window.Scales = window.Scales || {};
     rhythmId: '44',
     rhythmWork: null, // the rhythm being edited in the builder
     myRhythms: [], // rhythms saved by the user
+    songKey: 'C',
+    songMode: 'major',
     progress: { xp: 0, streak: 0, lastDay: null, lessons: {} },
   };
 

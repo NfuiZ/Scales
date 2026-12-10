@@ -21,7 +21,7 @@
 - [x] **Rhythm builder**: a clock where one turn is one bar; up to 4 rings, each a sound with its own number of steps (polyrhythms); click a dot to add a hit, an accent, or remove it; beats per bar, tempo, mute; save your own rhythms
   - Starting points: 4/4, 3/4, 6/8, 5/4, 7/8, rock beat, shuffle, tresillo, son clave, bossa nova, 6/8 bell, polyrhythms 3:2, 4:3, 5:4 and 3:2:4, or an empty bar
 - [x] **Metronome**: BPM, time signature, accent on beat 1, subdivisions, tap tempo, tempo names (Andante, Allegro…)
-- [ ] **Root note reference songs**: a well-known song for each of the 12 major and 12 minor keys, with a root drone to compare against (keys checked and easy to edit)
+- [x] **Root note reference songs**: a well-known piece for each of the 12 major and 12 minor keys, picked on a circle of fifths (with relative minors and key signatures); root drone, root note, chord and scale to compare against; list easy to edit in `js/songs.js`
 
 ## Phase 3: Learn (guided path)
 - [ ] Learning path screen (a map of units and lessons, with locked and unlocked states); the layout exists, lessons are not wired yet

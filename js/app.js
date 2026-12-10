@@ -12,6 +12,7 @@ window.Scales = window.Scales || {};
     'explore/fretboard': S.views.fretboard,
     'explore/metronome': S.views.metronome,
     'explore/rhythm': S.views.rhythm,
+    'explore/songs': S.views.songs,
   };
 
   const main = document.getElementById('app');

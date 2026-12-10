@@ -383,3 +383,34 @@ a.slice:hover .icf { fill: var(--surface); }
 .save-row [hidden] { display: none; }
 .count-line { margin: 0; font-size: 1.05rem; line-height: 1.8; color: var(--muted); word-spacing: 4px; }
 .count-line .beat { color: var(--ink); font-weight: 800; }
+
+/* ---- Root note songs ------------------------------------------------------ */
+
+.fifths-wrap { width: 100%; max-width: 480px; margin-top: 6px; }
+.fifths-wrap svg { width: 100%; height: auto; display: block; user-select: none; }
+.fifths-wrap text { text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+.fifths-wrap .ring { fill: none; stroke: var(--line); stroke-width: 2; }
+.key-node { cursor: pointer; outline: none; }
+.key-node circle { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; transition: fill .15s var(--ease), stroke .15s var(--ease); }
+.key-node.major circle { fill: var(--surface-2); }
+.key-node text { fill: var(--ink); font-size: 15px; font-weight: 700; }
+.key-node.minor text { font-size: 13px; font-weight: 600; }
+.key-node text.alt { fill: var(--muted); font-size: 10px; font-weight: 600; }
+.key-node:hover circle, .key-node:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
+.key-node.pair circle { fill: var(--deg-2); stroke: var(--ink); }
+.key-node.selected circle { fill: var(--deg-1); stroke: var(--ink); stroke-width: 2.5; }
+.fifths-wrap .sig { fill: var(--muted); font-size: 12px; }
+.fifths-wrap .fifths-title { fill: var(--ink); font-size: 30px; font-weight: 800; }
+.fifths-wrap .fifths-sub { fill: var(--ink-soft); font-size: 14px; font-weight: 600; }
+
+.songs-panel .key-title { margin: 0; font-size: 1.6rem; }
+.song-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.song-actions .btn.on { background: var(--ink); color: #fff; }
+.song-list { display: grid; gap: 6px; }
+.song {
+  display: grid; gap: 2px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid var(--line-strong); border-left: 6px solid var(--deg-1);
+}
+.song span { color: var(--ink-soft); font-size: .9rem; }
+.songs-panel .btn.ghost { text-align: center; text-decoration: none; }
+.hint.small { font-size: .8rem; }

@@ -26,7 +26,7 @@ All the tools, open at any time with no exercises:
 - **Guitar fretboard:** the selected scale or chord shown on the neck
 - **Rhythm builder:** one turn of the circle equals one bar, and a hand sweeps around while each hit lights up and sounds. Build your own rhythms by clicking the dots; each ring is a sound with its own number of steps, so you can make polyrhythms (3 against 2, 4 against 3…). Starts from examples (4/4, 3/4, 6/8, 7/8, rock, shuffle, tresillo, clave, bossa nova…), and you can save your own.
 - **Metronome:** tempo, accents, subdivisions and tap tempo
-- **Root note reference songs:** a well-known song for each key, to help you remember how each root note sounds
+- **Root note songs:** a circle of fifths with a well-known piece for each of the 24 keys, and a root drone to sing or play against, to help you remember how each key sounds
 
 ## Platform
 
@@ -53,7 +53,7 @@ python -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
-Currently available: **Scales & Modes**, **Chords**, the **Fretboard**, the **Metronome** and the **Rhythm Builder** (with polyrhythms), all with sound. The **Learn** lessons and the root note songs are next (see the [roadmap](ROADMAP.md)).
+Currently available: **Scales & Modes**, **Chords**, the **Fretboard**, the **Metronome**, the **Rhythm Builder** (with polyrhythms) and the **Root note songs**, all with sound. The **Learn** lessons are next (see the [roadmap](ROADMAP.md)).
 
 ## Project structure
 
@@ -65,6 +65,7 @@ js/audio.js           Plucked-string sound engine (Web Audio API)
 js/state.js           Settings, progress and levels, saved locally
 js/loop.js            Precise timing loop (metronome, rhythms)
 js/rhythms.js         Sounds and example rhythms for the rhythm builder
+js/songs.js           Reference songs for each key (easy to edit)
 js/ui/                Circle, fretboard, rhythm clock and shared controls
 js/views/             Screens: home circle, Learn and each tool
 js/app.js             Navigation
