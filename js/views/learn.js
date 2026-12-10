@@ -17,7 +17,7 @@ window.Scales = window.Scales || {};
       <div class="page-head">
         <h1>Learn</h1>
         <p>Follow the path: each lesson is a short explanation and a few exercises. Earn at least one star to unlock the next one.</p>
-        <div class="learn-stats">${S.xpBarHtml(true)}<span class="star-total"><span class="stars">★</span> ${got} / ${total}</span></div>
+        <div class="learn-stats"><span class="star-total"><span class="stars">★</span> ${got} / ${total}</span></div>
       </div>
       <ol class="path">
         ${S.UNITS.map((u, ui) => {

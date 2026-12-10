@@ -373,7 +373,6 @@ window.Scales = window.Scales || {};
           <p class="score">${right} / ${n} right</p>
           <p class="xp-gain">+${xp} XP${newLevel > oldLevel ? ` · <b>Level ${newLevel}!</b>` : ''}</p>
           ${stars ? '' : `<p class="hint">Get at least ${Math.ceil(n * STAR_LIMITS[0])} right answers to earn a star and unlock the next lesson.</p>`}
-          ${S.xpBarHtml(true)}
           <div class="q-actions">
             <button class="btn" data-el="retry">Try again</button>
             ${canGoOn ? `<a class="btn big-play" href="#/learn/${nextLesson.id}">Next lesson →</a>` : '<a class="btn big-play" href="#/learn">Back to the path</a>'}

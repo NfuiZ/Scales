@@ -64,7 +64,6 @@ window.Scales = window.Scales || {};
             <text class="center-title" y="2">Learn</text>
           </a>
         </svg>
-        ${S.xpBarHtml(true)}
         <p class="home-hint">Pick a slice to explore freely, or press <b>Learn</b> for guided lessons.</p>
       </section>`;
   };
