@@ -23,7 +23,7 @@ window.Scales = window.Scales || {};
           id: 'notes-2', title: 'Low E and A strings',
           intro: `<p>The strings, from the thickest: <b>E A D G B E</b>. Each fret raises the note by a half step, and fret 12 is the open note again, one octave higher.</p>
             <p>The two lowest strings are the most useful: the roots of most chord shapes are on them. Landmarks: on the low E string, fret 3 is G, fret 5 is A, fret 7 is B.</p>
-            <p>You can see every note on the ${tool('#/explore/fretboard', 'Fretboard')}.</p>`,
+            <p>The fretboard beside the ${tool('#/explore/scales', 'Scales circle')} shows where each note of a scale is.</p>`,
           gens: [G.fretFind([5, 4], true), G.fretName([5, 4])],
         },
         {
@@ -200,6 +200,62 @@ window.Scales = window.Scales || {};
 
   /** Best stars (0-3) for a lesson. */
   S.lessonStars = (id) => (S.state.progress.lessons[id] || {}).stars || 0;
+
+  // ---- Review of mistakes (spaced repetition) ----------------------------------
+  // Each wrong answer saves its skill (lesson + exercise generator). Review
+  // asks a new question on that skill. Right in review: the skill comes back
+  // later (after 1 day, then 3 days); after 3 right answers it is cleared.
+  // A new mistake puts it back at the start.
+
+  const DAY = 24 * 60 * 60 * 1000;
+  const WAIT = [0, 1 * DAY, 3 * DAY];
+  const items = () => S.state.progress.mistakes || {};
+  const saveItems = (m) => S.setState({ progress: { ...S.state.progress, mistakes: m } });
+  const valid = (key) => {
+    const [lid, g] = key.split(':');
+    const l = S.lessonById(lid);
+    return l && l.gens[+g];
+  };
+
+  S.review = {
+    keyOf: (src) => `${src.lesson}:${src.gen}`,
+
+    miss(src) {
+      if (!src) return;
+      const m = { ...items() };
+      const k = S.review.keyOf(src);
+      m[k] = { box: 0, due: Date.now(), misses: ((m[k] || {}).misses || 0) + 1 };
+      saveItems(m);
+    },
+
+    hit(src) {
+      if (!src) return false;
+      const m = { ...items() };
+      const k = S.review.keyOf(src);
+      if (!m[k]) return false;
+      const box = m[k].box + 1;
+      if (box >= 3) delete m[k];
+      else m[k] = { ...m[k], box, due: Date.now() + WAIT[box] };
+      saveItems(m);
+      return box >= 3;
+    },
+
+    /** Skills due now, most missed first: [{ key, lesson, gen, ... }]. */
+    due() {
+      const now = Date.now();
+      return Object.entries(items())
+        .filter(([k, v]) => valid(k) && v.due <= now)
+        .map(([k, v]) => ({ key: k, lesson: k.split(':')[0], gen: +k.split(':')[1], ...v }))
+        .sort((a, b) => b.misses - a.misses || a.due - b.due);
+    },
+
+    /** Number of saved skills, and when the next one is due. */
+    stats() {
+      const all = Object.entries(items()).filter(([k]) => valid(k));
+      const next = all.length ? Math.min(...all.map(([, v]) => v.due)) : null;
+      return { total: all.length, next };
+    },
+  };
 
   /** A lesson is open when the one before it has at least 1 star. */
   S.lessonOpen = (id) => {

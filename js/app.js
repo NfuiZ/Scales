@@ -9,10 +9,10 @@ window.Scales = window.Scales || {};
     explore: S.views.home,
     'explore/scales': S.views.scales,
     'explore/chords': S.views.chords,
-    'explore/fretboard': S.views.fretboard,
     'explore/metronome': S.views.metronome,
     'explore/rhythm': S.views.rhythm,
     'explore/songs': S.views.songs,
+    'explore/genres': S.views.genres,
   };
 
   const main = document.getElementById('app');
@@ -32,7 +32,6 @@ window.Scales = window.Scales || {};
   }
 
   function updateTopbar() {
-    document.getElementById('topbar-xp').innerHTML = S.xpBarHtml(false);
     document.getElementById('naming-toggle').textContent = S.state.naming === 'solfege' ? 'Do Ré Mi' : 'C D E';
   }
 
@@ -42,7 +41,6 @@ window.Scales = window.Scales || {};
     route(); // redraw the current view with the new names
   });
 
-  S.onState((patch) => { if (patch.progress) updateTopbar(); });
   window.addEventListener('hashchange', route);
   updateTopbar();
   route();

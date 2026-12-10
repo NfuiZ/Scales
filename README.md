@@ -8,7 +8,7 @@ The design is clean and smooth, with soft pastel colours. Each note is coloured 
 
 ## Two parts
 
-The app opens on one big circle. Each slice opens a free tool (Scales, Chords, Fretboard, Rhythm, Metronome, Songs), and the centre opens **Learn**.
+The app opens on one big circle. Each slice opens a free tool (Scales, Chords, Ear memory, Metronome, Rhythm, Genres), and the centre opens **Learn**.
 
 ### 🎓 Learn: a guided path with exercises
 A step-by-step path, unit by unit, like a game:
@@ -23,10 +23,11 @@ All the tools, open at any time with no exercises:
 
 - **Scale and mode circle:** choose a root and a scale or mode, see the notes and intervals, and listen to them
 - **Chord circle:** triads, 7th chords and more, with the chord tones on the circle and the fretboard beside it; play the chord or each note on its own
-- **Guitar fretboard:** the selected scale or chord shown on the neck
+- **Guitar fretboard:** beside the scale and chord circles, showing where the notes are on the neck
 - **Rhythm builder:** one turn of the circle equals one bar, and a hand sweeps around while each hit lights up and sounds. Build your own rhythms by clicking the dots; each ring is a sound with its own number of steps, so you can make polyrhythms (3 against 2, 4 against 3…). Starts from examples (4/4, 3/4, 6/8, 7/8, rock, shuffle, tresillo, clave, bossa nova…), and you can save your own.
 - **Metronome:** tempo, accents, subdivisions and tap tempo
-- **Root note songs:** a circle of fifths with a well-known piece for each of the 24 keys, and a root drone to sing or play against, to help you remember how each key sounds
+- **Ear memory:** a circle of fifths with a well-known piece for each of the 24 keys and a root drone, plus a quiz: hear a key and find it from memory
+- **Music genres:** 23 genres with their origin, tempo range, feel, a playable groove on the rhythm clock, instruments, harmony, scales and artists to listen to
 
 ## Platform
 
@@ -53,7 +54,7 @@ python -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
-Currently available: **Scales & Modes**, **Chords**, the **Fretboard**, the **Metronome**, the **Rhythm Builder** (with polyrhythms) and the **Root note songs**, all with sound. The **Learn** path has 23 lessons in 9 units. Next: badges, a review mode and the Windows app (see the [roadmap](ROADMAP.md)).
+Currently available: **Scales & Modes**, **Chords** (both with the fretboard), the **Metronome**, the **Rhythm Builder** (with polyrhythms), **Ear memory** and **Music genres**, all with sound. The **Learn** path has 23 lessons in 9 units and a review of your mistakes. Next: badges and the Windows app (see the [roadmap](ROADMAP.md)).
 
 ## Project structure
 
@@ -67,7 +68,8 @@ js/loop.js            Precise timing loop (metronome, rhythms)
 js/rhythms.js         Sounds and example rhythms for the rhythm builder
 js/songs.js           Reference songs for each key (easy to edit)
 js/exercises.js       Exercise generators (questions are random each time)
-js/lessons.js         Learn path: units and lessons
+js/lessons.js         Learn path: units, lessons and the review of mistakes
+js/genres.js          Music genres data (easy to edit)
 js/ui/                Circle, fretboard, rhythm clock and shared controls
 js/views/             Screens: home circle, Learn and each tool
 js/app.js             Navigation

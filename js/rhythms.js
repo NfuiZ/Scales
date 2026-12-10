@@ -110,6 +110,7 @@ window.Scales = window.Scales || {};
 
   /** A deep copy, so edits never change the presets. */
   S.copyRhythm = (r) => JSON.parse(JSON.stringify(r));
+  S.rhythmById = (id) => S.RHYTHMS.find((r) => r.id === id) || S.RHYTHMS[0];
 
   /**
    * Counting syllables ("1 e & a", "1 trip let"…) when one ring splits every

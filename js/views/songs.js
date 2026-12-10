@@ -1,5 +1,5 @@
-// Root note songs: pick a key on the circle of fifths, see a famous piece in
-// that key, and play a drone on its root to train your ear.
+// Ear memory: pick a key on the circle of fifths, see a famous piece in
+// that key, play a drone on its root, then test your memory of the keys.
 window.Scales = window.Scales || {};
 (function (S) {
   'use strict';
@@ -16,6 +16,7 @@ window.Scales = window.Scales || {};
   S.views.songs = function (root) {
     const T = S.theory;
     const F = S.FIFTHS;
+    const U = S.exUtil;
     let key = S.state.songKey || 'C';
     let mode = S.state.songMode || 'major';
     let stopDrone = null;
@@ -27,7 +28,8 @@ window.Scales = window.Scales || {};
     root.innerHTML = `
       <div class="tool-head">
         <a href="#/" class="back">← Home</a>
-        <h1>Root note songs</h1>
+        <h1>Ear memory</h1>
+        <div data-el="tabs"></div>
       </div>
       <div class="tool-main">
         <section class="stage">
@@ -37,7 +39,7 @@ window.Scales = window.Scales || {};
           </div>
           <div class="fifths-wrap" data-el="circle"></div>
         </section>
-        <aside class="side-panel songs-panel">
+        <aside class="side-panel songs-panel" data-el="learn-panel">
           <span class="picker-label">Key</span>
           <h2 class="key-title" data-el="key"></h2>
           <p class="hint" data-el="key-info"></p>
@@ -53,12 +55,23 @@ window.Scales = window.Scales || {};
           <a class="btn ghost" data-el="open">Open this scale on the circle →</a>
           <p class="hint small">Keys are those of the original recording or score.</p>
         </aside>
+        <aside class="side-panel songs-panel" data-el="test-panel" hidden>
+          <span class="picker-label">Test your memory</span>
+          <p class="hint">A key is played (its chord, then its root). Find it on the circle, from memory: think of the reference songs and sing them in your head.</p>
+          <span class="picker-label">Keys</span>
+          <div data-el="t-modes"></div>
+          <button class="btn big-play" data-el="t-play">▶ Play a key</button>
+          <button class="btn" data-el="t-again" hidden>Listen again</button>
+          <div class="t-feedback" data-el="t-feedback"></div>
+          <p class="t-score" data-el="t-score"></p>
+        </aside>
       </div>`;
 
     const el = (n) => root.querySelector(`[data-el="${n}"]`);
 
     function drawCircle() {
-      const sel = spoke();
+      const hide = testing && (!target || !target.answered);
+      const sel = hide ? -1 : spoke();
       let svg = '<svg viewBox="-205 -205 410 410" role="img" aria-label="Circle of fifths">';
       svg += `<circle class="ring" r="${R_MAJOR}"/><circle class="ring" r="${R_MINOR}"/>`;
       for (let i = 0; i < 12; i++) {
@@ -81,8 +94,8 @@ window.Scales = window.Scales || {};
         const [x, y] = point(i, 194);
         svg += `<text class="sig" x="${x}" y="${y}">${acc === 0 ? '–' : Math.abs(acc) + (acc > 0 ? '♯' : '♭')}</text>`;
       }
-      svg += `<text class="fifths-title" y="-8">${name(key)}${mode === 'minor' ? 'm' : ''}</text>`;
-      svg += `<text class="fifths-sub" y="16">${mode}</text>`;
+      svg += `<text class="fifths-title" y="-8">${hide ? '?' : name(key) + (mode === 'minor' ? 'm' : '')}</text>`;
+      svg += `<text class="fifths-sub" y="16">${hide ? 'which key?' : mode}</text>`;
       svg += '</svg>';
       el('circle').innerHTML = svg;
     }
@@ -127,13 +140,95 @@ window.Scales = window.Scales || {};
       else S.audio.playNote(rootMidi());
     }
 
+    // ---- Test your memory ------------------------------------------------------
+    let testing = false;
+    let target = null; // { key, mode, answered }
+    let tModes = 'major';
+    let score = { right: 0, asked: 0, streak: 0 };
+
+    const tabs = S.ui.segmented(el('tabs'), {
+      options: [{ value: 'learn', label: 'Learn the keys' }, { value: 'test', label: 'Test your memory' }],
+      get: () => (testing ? 'test' : 'learn'),
+      set: (v) => {
+        testing = v === 'test';
+        setDrone(false);
+        S.audio.stopAll();
+        el('learn-panel').hidden = testing;
+        el('test-panel').hidden = !testing;
+        target = null;
+        drawTest();
+      },
+    });
+    tabs.render();
+
+    S.ui.segmented(el('t-modes'), {
+      options: [{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }, { value: 'both', label: 'Both' }],
+      get: () => tModes,
+      set: (v) => { tModes = v; target = null; drawTest(); },
+    });
+
+    function playTarget() {
+      const b = T.midiAtOrAbove(T.notePc(T.parseNote(target.key)), 48);
+      const third = target.mode === 'major' ? 4 : 3;
+      S.audio.playSequence([[b, b + third, b + 7, b + 12], b], { stepTime: 1.1 });
+    }
+
+    function newTarget() {
+      const m = tModes === 'both' ? U.pick(['major', 'minor']) : tModes;
+      let k;
+      do { k = U.pick(F[m]); } while (target && k === target.key && m === target.mode);
+      target = { key: k, mode: m, answered: false };
+      el('t-feedback').innerHTML = '<p class="hint">Which key is it? Click it on the circle.</p>';
+      drawTest();
+      playTarget();
+    }
+
+    function answer(k, m) {
+      const ok = k === target.key && m === target.mode;
+      target.answered = true;
+      score.asked++;
+      if (ok) { score.right++; score.streak++; } else score.streak = 0;
+      key = target.key;
+      mode = target.mode;
+      drawCircle();
+      const songs = S.songsFor(target.key, target.mode);
+      const sameNote = !ok && T.notePc(T.parseNote(k)) === T.notePc(T.parseNote(target.key));
+      el('t-feedback').innerHTML = `
+        <div class="q-feedback ${ok ? 'ok' : 'ko'}"><div class="fb-text">
+          <b class="fb-title">${ok ? '✓ Correct!' : '✗ Not quite'}</b>
+          <p>It was <b>${keyName(target.key, target.mode)}</b>${ok ? '' : ` (you chose ${keyName(k, m)}${sameNote ? ': right note, wrong mode' : ''})`}.</p>
+          ${songs.length ? `<p class="hint">Remember it with: ${songs.map((s) => `<i>${s.title}</i> (${s.artist})`).join(', ')}.</p>` : ''}
+        </div></div>`;
+      drawTest();
+      S.audio.playNote(T.midiAtOrAbove(T.notePc(T.parseNote(target.key)), 48));
+    }
+
+    function drawTest() {
+      el('t-play').textContent = !target ? '▶ Play a key' : target.answered ? '▶ Next key' : '▶ Play a key';
+      el('t-play').hidden = !!target && !target.answered;
+      el('t-again').hidden = !target;
+      el('t-score').innerHTML = score.asked
+        ? `Score: <b>${score.right} / ${score.asked}</b>${score.streak > 1 ? ` · ${score.streak} in a row` : ''}`
+        : '';
+      if (!target) el('t-feedback').innerHTML = '';
+      drawCircle();
+    }
+
+    el('t-play').addEventListener('click', newTarget);
+    el('t-again').addEventListener('click', () => target && playTarget());
+
+    function clickKey(k, m) {
+      if (!testing) return select(k, m);
+      if (target && !target.answered) answer(k, m);
+    }
+
     el('circle').addEventListener('click', (e) => {
       const n = e.target.closest('[data-key]');
-      if (n) select(n.dataset.key, n.dataset.mode);
+      if (n) clickKey(n.dataset.key, n.dataset.mode);
     });
     el('circle').addEventListener('keydown', (e) => {
       const n = e.target.closest('[data-key]');
-      if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(n.dataset.key, n.dataset.mode); }
+      if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickKey(n.dataset.key, n.dataset.mode); }
     });
 
     el('drone').addEventListener('click', () => setDrone(!stopDrone));

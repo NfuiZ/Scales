@@ -8,6 +8,27 @@ window.Scales = window.Scales || {};
   const ICONS = ['♪', '↕', '☀', '☾', '◐', '△', '7', '◷', '⌂'];
   const stars = (n) => `<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span></span>`;
 
+  function whenText(t) {
+    const h = Math.max(1, Math.round((t - Date.now()) / 3600000));
+    return h < 24 ? `in ${h} hour${h > 1 ? 's' : ''}` : `in ${Math.round(h / 24)} day${Math.round(h / 24) > 1 ? 's' : ''}`;
+  }
+
+  function reviewCard() {
+    const due = S.review.due().length;
+    const { total, next } = S.review.stats();
+    const text = due
+      ? `<b>${due} skill${due > 1 ? 's' : ''}</b> to practise from your mistakes.`
+      : total
+        ? `Nothing to review right now. Next review ${whenText(next)} (${total} skill${total > 1 ? 's' : ''} saved).`
+        : 'Your mistakes will be saved here, so you can practise them again.';
+    return `
+      <div class="review-card${due ? ' due' : ''}">
+        <div class="review-icon">↻</div>
+        <div class="review-text"><h3>Review</h3><p>${text}</p></div>
+        ${due ? '<a class="btn big-play" href="#/learn/review">Review now</a>' : ''}
+      </div>`;
+  }
+
   S.views.learn = function (root) {
     const total = S.LESSONS.length * 3;
     const got = S.LESSONS.reduce((sum, l) => sum + S.lessonStars(l.id), 0);
@@ -19,6 +40,7 @@ window.Scales = window.Scales || {};
         <p>Follow the path: each lesson is a short explanation and a few exercises. Earn at least one star to unlock the next one.</p>
         <div class="learn-stats"><span class="star-total"><span class="stars">★</span> ${got} / ${total}</span></div>
       </div>
+      ${reviewCard()}
       <ol class="path">
         ${S.UNITS.map((u, ui) => {
           const open = S.lessonOpen(u.lessons[0].id);

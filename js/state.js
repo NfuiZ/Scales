@@ -11,13 +11,13 @@ window.Scales = window.Scales || {};
     chordId: 'maj',
     naming: 'letters', // 'letters' (C D E) or 'solfege' (Do Ré Mi)
     fretLabels: 'notes', // 'notes' or 'intervals'
-    fretShow: 'scale', // fretboard tool: 'all', 'scale' or 'chord'
     metro: { bpm: 90, sig: '4/4', sub: 1, accent: true },
     rhythmId: '44',
     rhythmWork: null, // the rhythm being edited in the builder
     myRhythms: [], // rhythms saved by the user
     songKey: 'C',
     songMode: 'major',
+    genreId: 'blues',
     progress: { xp: 0, streak: 0, lastDay: null, lessons: {} },
   };
 
@@ -57,18 +57,6 @@ window.Scales = window.Scales || {};
       needed += 50;
     }
     return { level, into: rest, needed, pct: Math.round((rest / needed) * 100) };
-  };
-
-  /** XP bar markup (`big` for the home screen). */
-  S.xpBarHtml = function (big) {
-    const { level, into, needed, pct } = S.levelInfo(S.state.progress.xp);
-    return `<div class="xp${big ? ' big' : ''}" title="${into} / ${needed} XP to level ${level + 1}">
-        <span class="xp-level">Lv ${level}</span>
-        <span class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="${needed}" aria-valuenow="${into}">
-          <span class="xp-fill" style="width:${pct}%"></span>
-        </span>
-        <span class="xp-text">${into} / ${needed} XP</span>
-      </div>`;
   };
 
   /** Listen for changes; returns an unsubscribe function. */

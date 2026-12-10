@@ -94,6 +94,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 24px; }
 .slice.c3 { --c: var(--deg-5); }
 .slice.c4 { --c: var(--deg-7); }
 .slice.c5 { --c: var(--deg-6); }
+.slice.c6 { --c: var(--deg-4); }
 a.slice:hover .slice-bg, a.slice:focus-visible .slice-bg { fill: var(--c); }
 .slice .ic { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .slice .icf { fill: var(--c); stroke: var(--ink); stroke-width: 2; }
@@ -108,7 +109,12 @@ a.slice:hover .icf { fill: var(--surface); }
 .wheel-center { cursor: pointer; }
 .wheel-center .center-bg { fill: var(--ink); transition: fill .25s var(--ease); }
 .wheel-center:hover .center-bg { fill: #454d5e; }
-.wheel-center .center-title { fill: #fff; font-size: 32px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.wheel-center text { text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--ink); stroke-linejoin: round; pointer-events: none; }
+.wheel-center .center-title { fill: #fff; font-size: 32px; font-weight: 800; stroke-width: 5px; }
+.wheel-center .center-level { fill: #fff; font-size: 22px; font-weight: 800; stroke-width: 5px; }
+.wheel-center .center-xp { fill: #fff; font-size: 13px; font-weight: 600; stroke-width: 4px; opacity: .9; }
+.wheel-center .center-fill { fill: var(--deg-1); transition: transform 1.2s var(--ease); }
+.wheel-center .center-ring { fill: none; stroke: var(--ink); stroke-width: 3; }
 .wheel-center .center-sub { fill: var(--deg-1); font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 .home-hint { color: var(--muted); margin-top: 12px; text-align: center; }
 .home-hint b { color: var(--ink); }
@@ -273,39 +279,12 @@ a.slice:hover .icf { fill: var(--surface); }
 .fretboard-view .dot.plain text { fill: var(--ink-soft); font-weight: 600; }
 .fretboard-view .dot.playing .dot-art { transform: scale(1.25); stroke-width: 3; }
 
-/* Fretboard tool page */
-.fret-panel .fret-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.fret-panel .fret-head h2 { margin: 0; font-size: 1.4rem; }
-.fret-panel .now-playing { margin: 0; }
-.fret-controls { display: grid; grid-template-columns: auto auto 1fr; gap: 18px; margin-top: 18px; align-items: start; }
-@media (max-width: 1000px) { .fret-controls { grid-template-columns: 1fr; } }
 
 @media (max-width: 760px) {
   .topbar { flex-wrap: wrap; gap: 10px; }
   .picker-row { flex-direction: column; gap: 4px; }
 }
 
-/* ---- XP bar ------------------------------------------------------------- */
-
-.xp { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
-.xp-level {
-  padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: .85rem;
-  background: var(--deg-1); border: 1px solid var(--ink);
-}
-.xp-track {
-  position: relative; display: block; width: 140px; height: 10px; border-radius: 999px;
-  background: var(--surface-2); border: 1px solid var(--line-strong); overflow: hidden;
-}
-.xp-fill {
-  position: absolute; inset: 0 auto 0 0; border-radius: 999px;
-  background: linear-gradient(90deg, var(--deg-2), var(--deg-1));
-  transition: width .6s var(--ease);
-}
-.xp-text { color: var(--muted); font-variant-numeric: tabular-nums; }
-.xp.big { margin-top: 18px; gap: 12px; font-size: 1rem; }
-.xp.big .xp-level { font-size: 1rem; padding: 4px 12px; }
-.xp.big .xp-track { width: min(360px, 60vw); height: 16px; }
-@media (max-width: 760px) { .topbar .xp-text { display: none; } }
 
 /* ---- Rhythm clock, metronome & rhythm builder ---------------------------- */
 
@@ -494,6 +473,45 @@ a.lesson-chip:hover { border-color: var(--ink); background: var(--surface-2); }
 .big-stars { font-size: 3rem; line-height: 1.1; }
 .results .score { font-size: 1.2rem; font-weight: 700; margin: 6px 0 0; }
 .results .xp-gain { color: var(--ink-soft); font-weight: 700; margin: 4px 0 16px; }
-.results .xp { margin: 0 auto 18px; }
 .results .q-actions .btn { text-decoration: none; }
 @media (max-width: 640px) { .q-options { grid-template-columns: 1fr; } .q-feedback { flex-direction: column; align-items: stretch; } }
+
+.review-card {
+  display: flex; align-items: center; gap: 16px; max-width: 760px; margin: 0 0 26px;
+  padding: 14px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+}
+.review-card.due { border-color: var(--ink); background: color-mix(in srgb, var(--deg-3) 22%, var(--surface)); }
+.review-icon {
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font-size: 1.5rem; font-weight: 800; background: var(--surface-2); border: 2px solid var(--line-strong);
+}
+.review-card.due .review-icon { background: var(--deg-3); border-color: var(--ink); }
+.review-text { flex: 1; }
+.review-text h3 { margin: 0; }
+.review-text p { margin: 2px 0 0; color: var(--ink-soft); }
+.review-card .big-play { margin-top: 0; text-decoration: none; }
+.side-panel[hidden] { display: none; }
+.tool-head [data-el="tabs"] { margin-left: auto; }
+.t-feedback .q-feedback { max-width: none; }
+.t-score { margin: 0; font-weight: 600; color: var(--ink-soft); }
+.songs-panel .big-play { margin-top: 4px; }
+
+/* ---- Music genres ----------------------------------------------------------- */
+
+.genre-origin { margin: 2px 0 0; color: var(--ink-soft); }
+.genre-desc { max-width: 560px; margin: 8px auto 0; }
+.genre-sound { display: inline-flex; align-items: center; gap: 4px; margin: 0 4px; white-space: nowrap; }
+.genre-panel .picker-label { padding-top: 10px; }
+.genre-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+.genre-facts dt { font-weight: 700; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; padding-top: 2px; }
+.genre-facts dd { margin: 0; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.info-chip {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface-2); font-size: .9rem; color: var(--ink); text-decoration: none;
+}
+.info-chip.link { background: var(--surface); font-weight: 600; }
+.info-chip.link:hover { border-color: var(--ink); background: var(--deg-4); }
+.genre-text { margin: 0; line-height: 1.5; }
+.genre-traits { margin: 0; padding-left: 18px; line-height: 1.6; }
+.stage .btn.ghost { margin-top: 14px; text-decoration: none; }

@@ -14,11 +14,16 @@ window.Scales = window.Scales || {};
   const starHtml = (n) => `<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span></span>`;
 
   S.views.lesson = function (root, id) {
-    const lesson = S.lessonById(id);
-    if (!lesson || !S.lessonOpen(id)) {
+    const isReview = id === 'review';
+    const REVIEW_MAX = 10;
+    const lesson = isReview
+      ? { id: 'review', title: 'Review your mistakes', count: Math.min(REVIEW_MAX, S.review.due().length) }
+      : S.lessonById(id);
+    if (!lesson || (isReview ? !lesson.count : !S.lessonOpen(id))) {
       location.hash = '#/learn';
       return null;
     }
+    let cleared = 0;
     const U = S.exUtil;
     const timers = [];
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -48,14 +53,20 @@ window.Scales = window.Scales || {};
 
     function generate() {
       const seen = new Set();
-      const gens = U.shuffle(Array.from({ length: lesson.count }, (_, k) => lesson.gens[k % lesson.gens.length]));
-      return gens.map((gen) => {
+      // Each question remembers where it comes from (lesson + generator), for the review.
+      const srcs = isReview
+        ? U.shuffle(S.review.due().slice(0, REVIEW_MAX)).map((d) => ({ lesson: d.lesson, gen: d.gen }))
+        : U.shuffle(Array.from({ length: lesson.count }, (_, k) => ({ lesson: lesson.id, gen: k % lesson.gens.length })));
+      lesson.count = srcs.length;
+      return srcs.map((src) => {
+        const gen = S.lessonById(src.lesson).gens[src.gen];
         let q;
         for (let t = 0; t < 8; t++) {
           q = gen();
           const key = q.prompt + '|' + (q.answer || q.pc || '') + '|' + (q.root || '');
           if (!seen.has(key)) { seen.add(key); break; }
         }
+        q.src = src;
         return q;
       });
     }
@@ -67,9 +78,12 @@ window.Scales = window.Scales || {};
       el('count').textContent = '';
       body.innerHTML = `
         <div class="lesson-intro">
-          <div class="unit-num">Unit ${lesson.unit + 1} · ${S.UNITS[lesson.unit].title}</div>
+          <div class="unit-num">${isReview ? 'Review' : `Unit ${lesson.unit + 1} · ${S.UNITS[lesson.unit].title}`}</div>
           <h1>${lesson.title}</h1>
-          <div class="lesson-text">${lesson.intro}</div>
+          <div class="lesson-text">${isReview
+            ? `<p>These questions practise the skills you got wrong in your lessons, with new examples each time.</p>
+               <p>Answer right and a skill comes back later (after 1 day, then 3 days); after 3 right answers it leaves the review. A new mistake brings it back.</p>`
+            : lesson.intro}</div>
           <button class="btn big-play" data-el="start">Start · ${lesson.count} questions</button>
         </div>`;
       el('start').addEventListener('click', start);
@@ -80,6 +94,7 @@ window.Scales = window.Scales || {};
       questions = generate();
       qi = 0;
       right = 0;
+      cleared = 0;
       show();
     }
 
@@ -317,6 +332,9 @@ window.Scales = window.Scales || {};
     function finish(ok, detail) {
       answered = true;
       if (ok) right++;
+      const src = questions[qi].src;
+      if (!ok) S.review.miss(src);
+      else if (isReview && S.review.hit(src)) cleared++;
       progress();
       const q = questions[qi];
       if (ok) {
@@ -350,8 +368,33 @@ window.Scales = window.Scales || {};
       if (qi < questions.length) show(); else results();
     }
 
+    function reviewResults() {
+      const n = questions.length;
+      const xp = right * XP_PER_ANSWER;
+      const oldLevel = S.levelInfo(S.state.progress.xp).level;
+      S.setState({ progress: { ...S.state.progress, xp: S.state.progress.xp + xp } });
+      const newLevel = S.levelInfo(S.state.progress.xp).level;
+      const left = S.review.due().length;
+      el('bar').style.width = '100%';
+      el('count').textContent = `${n} / ${n}`;
+      body.innerHTML = `
+        <div class="results">
+          <h1>Review done</h1>
+          <p class="score">${right} / ${n} right</p>
+          <p class="xp-gain">+${xp} XP${newLevel > oldLevel ? ` · <b>Level ${newLevel}!</b>` : ''}</p>
+          <p class="hint">${cleared ? `${cleared} skill${cleared > 1 ? 's' : ''} mastered and removed from the review. ` : ''}${left ? `${left} skill${left > 1 ? 's' : ''} still to practise now.` : 'Nothing left to review for now: right answers come back in a few days.'}</p>
+          <div class="q-actions">
+            ${left ? '<button class="btn" data-el="retry">Review again</button>' : ''}
+            <a class="btn big-play" href="#/learn">Back to the path</a>
+          </div>
+        </div>`;
+      if (left) el('retry').addEventListener('click', start);
+      current = { keys: (e) => { if (e.key === 'Enter') location.hash = '#/learn'; } };
+    }
+
     function results() {
       cancelAnimationFrame(raf);
+      if (isReview) { reviewResults(); return; }
       const n = questions.length;
       const stars = starsFor(right / n);
       const before = S.lessonStars(lesson.id);
