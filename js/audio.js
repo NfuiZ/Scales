@@ -1,0 +1,184 @@
+// Audio engine: plucked-string synthesis (Karplus-Strong) with the Web Audio API.
+// No sample files are needed, so the app works offline.
+window.Scales = window.Scales || {};
+
+(function (S) {
+  'use strict';
+
+  let ctx = null;
+  let master = null;
+  let volume = 0.8;
+  const bufferCache = new Map();
+  const activeVoices = new Set();
+  const timers = new Set();
+
+  /** Create (or resume) the audio context. Browsers require a user click first. */
+  function ensure() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ctx.createDynamicsCompressor(); // keeps chords from clipping
+      comp.threshold.value = -14;
+      comp.ratio.value = 4;
+      master = ctx.createGain();
+      master.gain.value = volume;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  /** Render one plucked note into a buffer (cached per MIDI note). */
+  function pluckBuffer(midi) {
+    if (bufferCache.has(midi)) return bufferCache.get(midi);
+    const sr = ctx.sampleRate;
+    const freq = midiToFreq(midi);
+    const dur = Math.max(1.5, 4.2 - (midi - 40) * 0.06);
+    const len = Math.floor(sr * dur);
+    const data = new Float32Array(len);
+
+    // The averaging filter adds half a sample of delay, so subtract it here.
+    const period = sr / freq - 0.5;
+    const P = Math.floor(period);
+    const frac = period - P;
+    const loopGain = Math.pow(10, -3 / (dur * 0.85 * freq)); // about -60 dB at the end
+
+    // Excitation: a burst of low-passed noise, with its DC offset removed.
+    const brightness = Math.min(0.85, 0.35 + (midi - 40) * 0.012);
+    let lp = 0;
+    let sum = 0;
+    const exLen = Math.min(P + 2, len);
+    for (let i = 0; i < exLen; i++) {
+      lp += brightness * (Math.random() * 2 - 1 - lp);
+      data[i] = lp;
+      sum += lp;
+    }
+    const mean = sum / exLen;
+    for (let i = 0; i < exLen; i++) data[i] -= mean;
+
+    // Feedback loop: fractional delay line + two-point average (string damping).
+    for (let n = P + 2; n < len; n++) {
+      const a = data[n - P];
+      const b = data[n - P - 1];
+      const c = data[n - P - 2];
+      const d0 = (1 - frac) * a + frac * b;
+      const d1 = (1 - frac) * b + frac * c;
+      data[n] = loopGain * 0.5 * (d0 + d1);
+    }
+
+    // Normalise and fade out the tail to avoid clicks.
+    let peak = 0;
+    for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(data[i]));
+    const scale = peak > 0 ? 0.7 / peak : 1;
+    const fade = Math.floor(sr * 0.05);
+    for (let i = 0; i < len; i++) {
+      const f = i > len - fade ? (len - i) / fade : 1;
+      data[i] *= scale * f;
+    }
+
+    const buffer = ctx.createBuffer(1, len, sr);
+    buffer.copyToChannel(data, 0);
+    bufferCache.set(midi, buffer);
+    return buffer;
+  }
+
+  const now = () => ensure().currentTime + 0.03;
+
+  /** Play one note. `when` is an AudioContext time (defaults to now). */
+  function playNote(midi, when, opts = {}) {
+    ensure();
+    const t = when ?? now();
+    const src = ctx.createBufferSource();
+    src.buffer = pluckBuffer(midi);
+    const gain = ctx.createGain();
+    const level = opts.gain ?? 0.55;
+    gain.gain.value = level;
+    if (opts.duration) {
+      gain.gain.setValueAtTime(level, t + opts.duration);
+      gain.gain.linearRampToValueAtTime(0, t + opts.duration + 0.12);
+    }
+    src.connect(gain);
+    gain.connect(master);
+    src.start(t);
+    const voice = { src, gain };
+    activeVoices.add(voice);
+    src.onended = () => activeVoices.delete(voice);
+    return voice;
+  }
+
+  /** Strum several notes, low to high. */
+  function playChord(midis, when, opts = {}) {
+    const t = when ?? now();
+    const strum = opts.strum ?? 0.035;
+    const gain = opts.gain ?? 0.5 / Math.sqrt(Math.max(1, midis.length / 2));
+    midis.forEach((m, i) => playNote(m, t + i * strum, { gain, duration: opts.duration }));
+  }
+
+  /** Run a callback at an AudioContext time (for visuals in sync with sound). */
+  function at(time, fn) {
+    const delay = Math.max(0, (time - ctx.currentTime) * 1000);
+    const id = setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, delay);
+    timers.add(id);
+  }
+
+  /**
+   * Play a sequence of steps. Each step is a MIDI number or an array of
+   * MIDI numbers (a chord). Calls onStep(index) in sync, then onDone().
+   */
+  function playSequence(steps, opts = {}) {
+    stopAll();
+    const stepTime = opts.stepTime ?? 0.38;
+    const t0 = now();
+    steps.forEach((step, i) => {
+      const t = t0 + i * stepTime;
+      if (Array.isArray(step)) playChord(step, t, { duration: opts.chordDuration });
+      else playNote(step, t, { duration: opts.noteDuration ?? stepTime * 2.2 });
+      if (opts.onStep) at(t, () => opts.onStep(i));
+    });
+    const lastLen = opts.tail ?? 0.6;
+    if (opts.onDone) at(t0 + (steps.length - 1) * stepTime + lastLen, opts.onDone);
+  }
+
+  /** Short metronome click (used by the metronome and rhythm clock). */
+  function click(when, accent) {
+    ensure();
+    const t = when ?? now();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = accent ? 1600 : 1000;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(accent ? 0.6 : 0.35, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(t);
+    osc.stop(t + 0.06);
+  }
+
+  /** Stop every sound and pending visual callback. */
+  function stopAll() {
+    timers.forEach(clearTimeout);
+    timers.clear();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    activeVoices.forEach(({ src, gain }) => {
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0, t + 0.05);
+      try { src.stop(t + 0.06); } catch (e) { /* not started yet */ }
+    });
+    activeVoices.clear();
+  }
+
+  function setVolume(v) {
+    volume = v;
+    if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.02);
+  }
+
+  S.audio = { ensure, playNote, playChord, playSequence, click, stopAll, setVolume, now: () => now() };
+})(window.Scales);
