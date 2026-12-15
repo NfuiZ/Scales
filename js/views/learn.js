@@ -39,6 +39,7 @@ window.Scales = window.Scales || {};
         <a href="#/" class="back">← Home</a>
         <h1>Learn</h1>
         <span class="star-total"><span class="stars">★</span> ${got} / ${total}</span>
+        <button class="chip" data-el="naming"></button>
       </div>
       ${S.pathCleared() ? `
       <div class="review-card endless-card due">
@@ -72,6 +73,6 @@ window.Scales = window.Scales || {};
           </li>`;
         }).join('')}
       </ol>`;
-
+    S.ui.namingToggle(root.querySelector('[data-el="naming"]'));
   };
 })(window.Scales);

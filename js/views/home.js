@@ -99,14 +99,7 @@ window.Scales = window.Scales || {};
         <button class="chip naming-toggle" data-el="naming" title="Note names: letters or solfège"></button>
       </section>`;
 
-    // Note names: letters (C D E) or solfège (Do Ré Mi).
-    const naming = root.querySelector('[data-el="naming"]');
-    const showNaming = () => { naming.textContent = S.state.naming === 'solfege' ? 'Do Ré Mi' : 'C D E'; };
-    naming.addEventListener('click', () => {
-      S.setState({ naming: S.state.naming === 'solfege' ? 'letters' : 'solfege' });
-      showNaming();
-    });
-    showNaming();
+    S.ui.namingToggle(root.querySelector('[data-el="naming"]'));
 
     // XP fills the Learn circle from the bottom; animate it on arrival.
     const fill = root.querySelector('.center-fill');

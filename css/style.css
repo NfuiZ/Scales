@@ -417,7 +417,8 @@ a.lesson-chip:hover { border-color: var(--ink); background: var(--surface-2); }
 .q-visual:empty { display: none; }
 .q-circle, .q-clock { width: 100%; max-width: 380px; }
 .q-fret { width: 100%; }
-.q-fret.fretboard-view.horizontal svg { min-width: 680px; }
+.q-fret.fretboard-view.vertical { max-width: 360px; margin: 0 auto; }
+.q-fret.fretboard-view.vertical svg { max-height: none; }
 .q-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 620px; }
 .q-option-wrap { display: flex; gap: 6px; }
 .q-option {
@@ -518,7 +519,8 @@ a.lesson-chip:hover { border-color: var(--ink); background: var(--surface-2); }
 @media (max-width: 520px) {
   .tool-head { flex-wrap: wrap; gap: 4px 12px; }
   .tool-head h1, .page-head h1 { font-size: 1.6rem; }
-  .lesson-top { gap: 10px; margin-bottom: 14px; }
+  .lesson-top { gap: 8px; margin-bottom: 14px; }
+  .lesson-top .chip { padding: 4px 9px; font-size: .85rem; }
   .review-card { flex-wrap: wrap; }
   .review-card .big-play { width: 100%; text-align: center; }
   .ring-bottom, .ring-top { flex-wrap: wrap; }

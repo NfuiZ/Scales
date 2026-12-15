@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of every file of the app on the phone.
 // Change VERSION when you change any file, so phones download the new copy.
-const VERSION = 'scales-v3';
+const VERSION = 'scales-v4';
 const FILES = [
   './',
   'index.html',

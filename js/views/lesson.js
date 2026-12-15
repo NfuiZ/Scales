@@ -45,6 +45,7 @@ window.Scales = window.Scales || {};
           <div class="lesson-progress"><span data-el="bar"></span></div>
           <span class="flame" data-el="flame" hidden></span>
           <span class="lesson-count" data-el="count"></span>
+          <button class="chip" data-el="naming"></button>
         </div>
         <div class="lesson-body" data-el="body"></div>
       </div>`;
@@ -247,6 +248,7 @@ window.Scales = window.Scales || {};
       box.innerHTML = '<div class="q-fret"></div>';
       const fb = S.ui.createFretboard(box.firstChild, {
         frets: 12,
+        orientation: 'vertical',
         onNoteClick(midi, string) {
           if (answered) return;
           S.audio.playNote(midi);
@@ -484,6 +486,14 @@ window.Scales = window.Scales || {};
       if (current && current.keys) current.keys(e);
     }
     window.addEventListener('keydown', onKey);
+
+    // Note names changed: questions not answered yet are made again with the new names.
+    S.ui.namingToggle(el('naming'), () => {
+      if (!current || !current.q) return; // intro or results: nothing to redraw
+      const seen = new Set();
+      for (let i = answered ? qi + 1 : qi; i < questions.length; i++) questions[i] = makeQuestion(questions[i].src, seen);
+      if (!answered) show();
+    });
 
     drawFlame();
     intro();

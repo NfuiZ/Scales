@@ -99,4 +99,19 @@ window.Scales = window.Scales || {};
     return `<div class="legend">${names.map((n, i) =>
       `<span><i class="sw deg-${i + 1}"></i>${i + 1} · ${n}</span>`).join('')}</div>`;
   };
+
+  /**
+   * C D E / Do Ré Mi button: switches how notes are named everywhere.
+   * `onChange` runs after the switch (to redraw what shows note names).
+   */
+  S.ui.namingToggle = function (button, onChange) {
+    const show = () => { button.textContent = S.state.naming === 'solfege' ? 'Do Ré Mi' : 'C D E'; };
+    button.title = 'Note names: letters or solfège';
+    button.addEventListener('click', () => {
+      S.setState({ naming: S.state.naming === 'solfege' ? 'letters' : 'solfege' });
+      show();
+      if (onChange) onChange();
+    });
+    show();
+  };
 })(window.Scales);
