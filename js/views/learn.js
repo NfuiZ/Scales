@@ -35,11 +35,17 @@ window.Scales = window.Scales || {};
     const nextId = (S.LESSONS.find((l) => S.lessonOpen(l.id) && !S.lessonStars(l.id)) || {}).id;
 
     root.innerHTML = `
-      <div class="page-head">
+      <div class="tool-head">
+        <a href="#/" class="back">← Home</a>
         <h1>Learn</h1>
-        <p>Follow the path: each lesson is a short explanation and a few exercises. Earn at least one star to unlock the next one.</p>
-        <div class="learn-stats"><span class="star-total"><span class="stars">★</span> ${got} / ${total}</span></div>
+        <span class="star-total"><span class="stars">★</span> ${got} / ${total}</span>
       </div>
+      ${S.pathCleared() ? `
+      <div class="review-card endless-card due">
+        <div class="review-icon">∞</div>
+        <div class="review-text"><h3>Endless practice</h3><p>Path cleared! Keep going with exercises from every lesson to earn XP and levels.</p></div>
+        <a class="btn big-play" href="#/learn/endless">Play</a>
+      </div>` : ''}
       ${reviewCard()}
       <ol class="path">
         ${S.UNITS.map((u, ui) => {

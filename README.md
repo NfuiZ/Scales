@@ -8,7 +8,7 @@ The design is clean and smooth, with soft pastel colours. Each note is coloured 
 
 ## Two parts
 
-The app opens on one big circle. Each slice opens a free tool (Scales, Chords, Ear memory, Metronome, Rhythm, Genres), and the centre opens **Learn**.
+The app opens on one big circle. Each slice opens a free tool (Scales, Chords, Rhythm), and the centre opens **Learn**.
 
 ### 🎓 Learn: a guided path with exercises
 A step-by-step path, unit by unit, like a game:
@@ -24,10 +24,7 @@ All the tools, open at any time with no exercises:
 - **Scale and mode circle:** choose a root and a scale or mode, see the notes and intervals, and listen to them
 - **Chord circle:** triads, 7th chords and more, with the chord tones on the circle and the fretboard beside it; play the chord or each note on its own
 - **Guitar fretboard:** beside the scale and chord circles, showing where the notes are on the neck
-- **Rhythm builder:** one turn of the circle equals one bar, and a hand sweeps around while each hit lights up and sounds. Build your own rhythms by clicking the dots; each ring is a sound with its own number of steps, so you can make polyrhythms (3 against 2, 4 against 3…). Starts from examples (4/4, 3/4, 6/8, 7/8, rock, shuffle, tresillo, clave, bossa nova…), and you can save your own.
-- **Metronome:** tempo, accents, subdivisions and tap tempo
-- **Ear memory:** a circle of fifths with a well-known piece for each of the 24 keys and a root drone, plus a quiz: hear a key and find it from memory
-- **Music genres:** 23 genres with their origin, tempo range, feel, a playable groove on the rhythm clock, instruments, harmony, scales and artists to listen to
+- **Rhythm builder:** one turn of the circle equals one bar, and a hand sweeps around while each hit lights up and sounds. Build your own rhythms by clicking the dots; each ring is a sound with its own number of steps, so you can make polyrhythms (3 against 2, 4 against 3…). Choose the number of beats, steps and sounds; tap a dot once for a hit, twice for an accent.
 
 ## Platform
 
@@ -39,7 +36,7 @@ All the tools, open at any time with no exercises:
 
 - HTML, CSS and JavaScript, with no build step needed to run it
 - SVG for the circles, fretboard and rhythm clock
-- Web Audio API for the sound (plucked-string synthesis, chords, a precise metronome)
+- Web Audio API for the sound (plucked-string synthesis, chords, precise timing)
 - Later: packaged as a Windows desktop app (`.exe`) with [Tauri](https://tauri.app)
 
 ## Running it
@@ -54,22 +51,21 @@ python -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
-Currently available: **Scales & Modes**, **Chords** (both with the fretboard), the **Metronome**, the **Rhythm Builder** (with polyrhythms), **Ear memory** and **Music genres**, all with sound. The **Learn** path has 23 lessons in 9 units and a review of your mistakes. Next: badges and the Windows app (see the [roadmap](ROADMAP.md)).
+Currently available: **Scales & Modes**, **Chords** (both with the fretboard), and the **Rhythm Builder** (with polyrhythms), all with sound. The **Learn** path has 23 lessons in 9 units, a review of your mistakes, combo flames (5, 10 and 20 right answers in a row) and endless practice once the path is cleared. Next: badges and the Windows app (see the [roadmap](ROADMAP.md)).
 
 ## Project structure
 
 ```
 index.html            App page
 css/style.css         Theme and layout
+img/icon.svg          App icon (snake scales with notes)
 js/theory.js          Notes, intervals, scales, modes, chords
 js/audio.js           Plucked-string sound engine (Web Audio API)
 js/state.js           Settings, progress and levels, saved locally
-js/loop.js            Precise timing loop (metronome, rhythms)
-js/rhythms.js         Sounds and example rhythms for the rhythm builder
-js/songs.js           Reference songs for each key (easy to edit)
+js/loop.js            Precise timing loop (rhythms)
+js/rhythms.js         Sounds and helpers for the rhythm builder
 js/exercises.js       Exercise generators (questions are random each time)
 js/lessons.js         Learn path: units, lessons and the review of mistakes
-js/genres.js          Music genres data (easy to edit)
 js/ui/                Circle, fretboard, rhythm clock and shared controls
 js/views/             Screens: home circle, Learn and each tool
 js/app.js             Navigation

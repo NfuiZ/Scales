@@ -139,13 +139,13 @@ window.Scales = window.Scales || {};
         let html = `<div class="chips">${chips}</div><dl class="facts">`;
         html += `<dt>Formula</dt><dd>${it.intervals.map(T.intervalLabel).join(' – ')}</dd>`;
         if (isScale) {
-          html += `<dt>Steps</dt><dd>${T.stepPattern(set).join(' ')} <span class="hint">W = 2 frets, H = 1 fret</span></dd>`;
+          html += `<dt>Steps</dt><dd>${T.stepPattern(set).join(' ')}</dd>`;
           if (it.mode !== undefined && it.mode > 0) {
             const parent = T.noteName(T.parentMajor(S.state.root, it.mode), naming);
             html += `<dt>Family</dt><dd>Mode ${it.mode + 1} of <b>${parent} major</b> (same notes)</dd>`;
           }
         } else {
-          html += `<dt>Built from</dt><dd>${T.chordStack(set).join(' + ')} <span class="hint">low to high</span></dd>`;
+          html += `<dt>Built from</dt><dd>${T.chordStack(set).join(' + ')}</dd>`;
         }
         html += `</dl>${S.ui.legendHtml()}`;
         return html;
@@ -163,7 +163,7 @@ window.Scales = window.Scales || {};
         });
         fret.render({ set, naming: S.state.naming, labels: S.state.fretLabels });
         el('info').innerHTML = infoHtml();
-        el('now').innerHTML = '<span class="hint">Click any note on the circle or the fretboard to hear it.</span>';
+        el('now').innerHTML = '';
       }
 
       el('info').addEventListener('click', (e) => {

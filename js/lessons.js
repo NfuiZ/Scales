@@ -85,7 +85,7 @@ window.Scales = window.Scales || {};
         {
           id: 'min-1', title: 'The natural minor scale',
           intro: `<p>The natural minor scale follows <b>W H W W H W W</b>. Compared with major, notes 3, 6 and 7 are lowered: ♭3, ♭6, ♭7.</p>
-            <p>Every major key has a <b>relative minor</b> that uses the same notes: start on note 6. C major → A minor. See them on the ${tool('#/explore/songs', 'circle of fifths')}.</p>`,
+            <p>Every major key has a <b>relative minor</b> that uses the same notes: start on note 6. C major → A minor.</p>`,
           gens: [G.relativeMinor, G.build(['A', 'E', 'D', 'B', 'G', 'C'], [G.SCALE_ITEMS.minor]), G.degreeInKey(['A', 'E', 'D', 'G', 'C'], 'aeolian', 'minor')],
         },
         {
@@ -159,7 +159,7 @@ window.Scales = window.Scales || {};
         {
           id: 'rhy-1', title: 'Beats and bars',
           intro: `<p>Music has a steady pulse: the <b>beat</b>. Beats are grouped into <b>bars</b>, and the first beat of each bar is the strongest.</p>
-            <p>The <b>time signature</b> tells you how many: 4/4 = 4 beats, 3/4 = 3 beats (a waltz). Try them on the ${tool('#/explore/metronome', 'Metronome')}.</p>`,
+            <p>The <b>time signature</b> tells you how many: 4/4 = 4 beats, 3/4 = 3 beats (a waltz). Try them on the ${tool('#/explore/rhythm', 'Rhythm')} circle.</p>`,
           gens: [G.countBeats, G.sigFact],
         },
         {
@@ -182,7 +182,7 @@ window.Scales = window.Scales || {};
         {
           id: 'root-1', title: 'Find the root: major keys',
           intro: `<p>Every song has a <b>root</b>: the note where it feels at home and could end.</p>
-            <p>Listen to the chords, then press ▶ next to each answer: the right note sounds calm and finished with the music, the others sound like they want to move. Practise with the ${tool('#/explore/songs', 'Root note songs')}.</p>`,
+            <p>Listen to the chords, then press ▶ next to each answer: the right note sounds calm and finished with the music, the others sound like they want to move.</p>`,
           gens: [G.findRoot(false)],
         },
         {
@@ -200,6 +200,8 @@ window.Scales = window.Scales || {};
 
   /** Best stars (0-3) for a lesson. */
   S.lessonStars = (id) => (S.state.progress.lessons[id] || {}).stars || 0;
+  /** True once every lesson of the path has at least one star. */
+  S.pathCleared = () => S.LESSONS.every((l) => S.lessonStars(l.id) > 0);
 
   // ---- Review of mistakes (spaced repetition) ----------------------------------
   // Each wrong answer saves its skill (lesson + exercise generator). Review

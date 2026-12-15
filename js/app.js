@@ -9,10 +9,7 @@ window.Scales = window.Scales || {};
     explore: S.views.home,
     'explore/scales': S.views.scales,
     'explore/chords': S.views.chords,
-    'explore/metronome': S.views.metronome,
     'explore/rhythm': S.views.rhythm,
-    'explore/songs': S.views.songs,
-    'explore/genres': S.views.genres,
   };
 
   const main = document.getElementById('app');
@@ -31,17 +28,7 @@ window.Scales = window.Scales || {};
     window.scrollTo(0, 0);
   }
 
-  function updateTopbar() {
-    document.getElementById('naming-toggle').textContent = S.state.naming === 'solfege' ? 'Do Ré Mi' : 'C D E';
-  }
-
-  document.getElementById('naming-toggle').addEventListener('click', () => {
-    S.setState({ naming: S.state.naming === 'solfege' ? 'letters' : 'solfege' });
-    updateTopbar();
-    route(); // redraw the current view with the new names
-  });
 
   window.addEventListener('hashchange', route);
-  updateTopbar();
   route();
 })(window.Scales);

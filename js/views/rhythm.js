@@ -1,5 +1,4 @@
-// Rhythm builder: start from an example (time signatures, grooves, world
-// rhythms, polyrhythms) or an empty bar, and edit it on the clock.
+// Rhythm builder: one bar on the clock, edited by hand.
 window.Scales = window.Scales || {};
 (function (S) {
   'use strict';
@@ -8,34 +7,19 @@ window.Scales = window.Scales || {};
   const MAX_RINGS = 4;
   const MAX_STEPS = 32;
   const MAX_BEATS = 12;
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   S.views.rhythm = function (root) {
-    const all = () => [...S.RHYTHMS, ...S.state.myRhythms];
-    const find = (id) => all().find((x) => x.id === id);
-    const isMine = (id) => id.startsWith('my-');
-
-    // The rhythm being edited: a copy of a preset or of a saved rhythm.
-    let r = S.state.rhythmWork && find(S.state.rhythmWork.id)
-      ? S.copyRhythm(S.state.rhythmWork)
-      : S.copyRhythm(find(S.state.rhythmId) || S.RHYTHMS[0]);
+    const saved = S.state.rhythmWork;
+    let r = saved && saved.rings && saved.beats ? S.copyRhythm(saved) : S.newRhythm();
 
     root.innerHTML = `
       <div class="tool-head">
         <a href="#/" class="back">← Home</a>
-        <h1>Rhythm Builder</h1>
+        <h1>Rhythm</h1>
       </div>
-      <section class="picker-bar">
-        <div class="picker-row"><span class="picker-label">Start from</span><div data-el="types"></div></div>
-      </section>
       <div class="tool-main">
         <section class="stage">
-          <div class="stage-head">
-            <h2><span data-el="title"></span> <span class="edited" data-el="edited">edited</span></h2>
-            <p class="mood" data-el="desc"></p>
-          </div>
           <div class="clock-wrap" data-el="clock"></div>
-          <p class="hint">Click a dot: <b>add a hit</b> → <b>accent</b> → <b>remove</b>. One turn of the clock is one bar.</p>
           <button class="btn big-play" data-el="play">▶ Play</button>
           <div class="tempo">
             <div class="tempo-row">
@@ -44,46 +28,35 @@ window.Scales = window.Scales || {};
               <b data-el="bpm-label"></b>
             </div>
             <div class="tempo-row">
-              <span class="hint">Beats per bar</span>
+              <span class="hint">Beats</span>
               <button class="btn small" data-beats="-1" aria-label="Fewer beats">−</button>
               <b data-el="beats"></b>
               <button class="btn small" data-beats="1" aria-label="More beats">+</button>
+              <button class="btn small" data-el="clear-all">Clear all</button>
             </div>
           </div>
-          <p class="hint">Space bar: play / stop</p>
         </section>
         <aside class="side-panel">
           <span class="picker-label">Rings</span>
           <div class="ring-list" data-el="rings"></div>
           <button class="btn" data-el="add-ring">+ Add a ring</button>
-          <p class="hint">Each ring is one sound. Its steps are spread evenly around the bar: give two rings different numbers of steps (3 and 2, 4 and 3…) to make a polyrhythm.</p>
-          <span class="picker-label">How to count</span>
+          <span class="picker-label">Count</span>
           <p class="count-line" data-el="count"></p>
-          <span class="picker-label">My rhythms</span>
-          <div class="save-row">
-            <input type="text" data-el="name" maxlength="30" aria-label="Rhythm name" placeholder="Name">
-            <button class="btn" data-el="save">Save</button>
-          </div>
-          <div class="save-row">
-            <button class="btn small" data-el="reset">Undo changes</button>
-            <button class="btn small" data-el="delete">Delete</button>
-          </div>
         </aside>
       </div>`;
 
     const el = (n) => root.querySelector(`[data-el="${n}"]`);
 
+    // A tap on a dot cycles: hit → accent → nothing.
     const clock = S.ui.createClock(el('clock'), {
       editable: true,
       onDotClick(ringIdx, step) {
         const g = r.rings[ringIdx];
         if (!g) return;
-        const hit = g.hits.includes(step);
-        const acc = g.accents.includes(step);
-        if (!hit) {
+        if (!g.hits.includes(step)) {
           g.hits.push(step);
-          S.audio.drum(g.sound, undefined, false);
-        } else if (!acc) {
+          S.audio.drum(g.sound);
+        } else if (!g.accents.includes(step)) {
           g.accents.push(step);
           S.audio.drum(g.sound, undefined, true);
         } else {
@@ -107,16 +80,7 @@ window.Scales = window.Scales || {};
       },
     });
 
-    /** Is the rhythm different from the version it came from? */
-    function isEdited() {
-      const src = find(r.id);
-      if (!src) return true;
-      const sorted = (l) => [...l].sort((a, b) => a - b);
-      const strip = (x) => JSON.stringify({ b: x.beats, t: x.bpm, g: x.rings.map((g) => [g.sound, g.steps, sorted(g.hits), sorted(g.accents)]) });
-      return strip(src) !== strip(r);
-    }
-
-    function save() { S.setState({ rhythmWork: r, rhythmId: r.id }); }
+    const save = () => S.setState({ rhythmWork: r });
 
     function drawClock() {
       clock.render({
@@ -127,56 +91,43 @@ window.Scales = window.Scales || {};
     }
 
     function drawRings() {
-      el('rings').innerHTML = r.rings.map((g, i) => {
-        const snd = S.soundById(g.sound);
-        return `
-          <div class="ring-card ${snd.cls}${g.muted ? ' muted' : ''}" data-ring="${i}">
-            <div class="ring-top">
-              <i class="sw"></i>
-              <select data-act="sound" aria-label="Sound">
-                ${S.SOUNDS.map((s) => `<option value="${s.id}"${s.id === g.sound ? ' selected' : ''}>${s.name}</option>`).join('')}
-              </select>
-              <button class="btn small${g.muted ? ' on' : ''}" data-act="mute" title="Mute this ring">${g.muted ? 'Muted' : 'Mute'}</button>
-              <button class="btn small icon" data-act="remove" title="Remove this ring" ${r.rings.length < 2 ? 'disabled' : ''}>×</button>
-            </div>
-            <div class="ring-bottom">
-              <span class="hint">Steps</span>
-              <button class="btn small" data-act="steps" data-d="-1" aria-label="Fewer steps">−</button>
-              <b>${g.steps}</b>
-              <button class="btn small" data-act="steps" data-d="1" aria-label="More steps">+</button>
-              <button class="btn small" data-act="fill" title="A hit on every step">Fill</button>
-              <button class="btn small" data-act="clear" title="Remove every hit">Clear</button>
-            </div>
-          </div>`;
-      }).join('');
+      el('rings').innerHTML = r.rings.map((g, i) => `
+        <div class="ring-card ${S.soundById(g.sound).cls}${g.muted ? ' muted' : ''}" data-ring="${i}">
+          <div class="ring-top">
+            <i class="sw"></i>
+            <select data-act="sound" aria-label="Sound">
+              ${S.SOUNDS.map((s) => `<option value="${s.id}"${s.id === g.sound ? ' selected' : ''}>${s.name}</option>`).join('')}
+            </select>
+            <button class="btn small${g.muted ? ' on' : ''}" data-act="mute">${g.muted ? 'Muted' : 'Mute'}</button>
+            <button class="btn small icon" data-act="remove" aria-label="Remove this ring" ${r.rings.length < 2 ? 'disabled' : ''}>×</button>
+          </div>
+          <div class="ring-bottom">
+            <span class="hint">Steps</span>
+            <button class="btn small" data-act="steps" data-d="-1" aria-label="Fewer steps">−</button>
+            <b>${g.steps}</b>
+            <button class="btn small" data-act="steps" data-d="1" aria-label="More steps">+</button>
+            <button class="btn small" data-act="fill">Fill</button>
+            <button class="btn small" data-act="clear">Clear</button>
+          </div>
+        </div>`).join('');
       el('add-ring').disabled = r.rings.length >= MAX_RINGS;
     }
 
     function drawInfo() {
-      el('title').textContent = r.name;
-      el('desc').textContent = r.desc || '';
-      el('edited').hidden = !isEdited();
       el('bpm').value = r.bpm;
       el('bpm-label').textContent = `${r.bpm} BPM`;
       el('beats').textContent = r.beats;
-      el('count').innerHTML = S.countLabels(r).map((l) => `<span class="${l.beat ? 'beat' : ''}">${esc(l.text)}</span>`).join(' ');
-      el('reset').hidden = !isEdited() || !find(r.id);
-      el('delete').hidden = !isMine(r.id);
-      if (document.activeElement !== el('name')) el('name').value = isMine(r.id) ? r.name : '';
+      el('count').innerHTML = S.countLabels(r).map((l) => `<span class="${l.beat ? 'beat' : ''}">${l.text}</span>`).join(' ');
     }
 
-    function drawAll() { drawClock(); drawRings(); drawInfo(); }
-    function changed() { save(); drawAll(); }
-
-    function load(src) {
-      r = S.copyRhythm(src);
+    function changed() {
       save();
-      drawAll();
-      types.render();
-      loop.restart();
+      drawClock();
+      drawRings();
+      drawInfo();
     }
 
-    /** New step count: keep each hit at (about) the same place in the bar. */
+    // New step count: keep each hit at about the same place in the bar.
     function resize(g, n) {
       n = Math.max(1, Math.min(MAX_STEPS, n));
       const map = (list) => [...new Set(list.map((s) => Math.round((s * n) / g.steps) % n))];
@@ -224,40 +175,16 @@ window.Scales = window.Scales || {};
       changed();
     }));
 
+    el('clear-all').addEventListener('click', () => {
+      r.rings.forEach((g) => { g.hits = []; g.accents = []; });
+      changed();
+    });
+
     el('bpm').addEventListener('input', () => {
       r.bpm = +el('bpm').value;
       el('bpm-label').textContent = `${r.bpm} BPM`;
       clock.setTitle(String(r.bpm));
       save();
-      el('edited').hidden = !isEdited();
-      el('reset').hidden = !isEdited() || !find(r.id);
-    });
-
-    el('save').addEventListener('click', () => {
-      const name = el('name').value.trim() || `${r.name.replace(/ \(mine\)$/, '')} (mine)`;
-      const mine = [...S.state.myRhythms];
-      // Same name as one of my rhythms: overwrite it; otherwise add a new one.
-      const old = mine.findIndex((x) => x.name.toLowerCase() === name.toLowerCase());
-      const id = old >= 0 ? mine[old].id : `my-${Date.now()}`;
-      const entry = { ...S.copyRhythm(r), id, name, group: 'My rhythms', desc: r.desc || '' };
-      entry.rings.forEach((g) => delete g.muted);
-      if (old >= 0) mine[old] = entry; else mine.push(entry);
-      S.setState({ myRhythms: mine });
-      r.id = id;
-      r.name = name;
-      r.group = 'My rhythms';
-      save();
-      types.render();
-      el('name').blur();
-      drawInfo();
-    });
-
-    el('reset').addEventListener('click', () => { const src = find(r.id); if (src) load(src); });
-
-    el('delete').addEventListener('click', () => {
-      if (!isMine(r.id)) return;
-      S.setState({ myRhythms: S.state.myRhythms.filter((x) => x.id !== r.id) });
-      load(S.RHYTHMS[0]);
     });
 
     function toggle() {
@@ -267,13 +194,6 @@ window.Scales = window.Scales || {};
     }
     el('play').addEventListener('click', toggle);
 
-    const types = S.ui.typeList(el('types'), {
-      items: { [Symbol.iterator]: () => all()[Symbol.iterator]() }, // re-read on each render
-      get: () => r.id,
-      set: (id) => load(find(id)),
-      label: (it) => esc(it.name),
-    });
-
     function onKey(e) {
       if (e.code === 'Space' && !e.target.closest('input, select, textarea, button')) {
         e.preventDefault();
@@ -282,7 +202,7 @@ window.Scales = window.Scales || {};
     }
     window.addEventListener('keydown', onKey);
 
-    drawAll();
+    changed();
     const stopAnim = S.ui.animateClock(clock, loop);
 
     return () => {

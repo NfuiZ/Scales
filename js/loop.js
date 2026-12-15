@@ -1,4 +1,4 @@
-// Precise timing loop for the metronome and the rhythm clock.
+// Precise timing loop for the rhythm clock and the lesson exercises.
 // Sounds are scheduled slightly ahead on the audio clock (not with timers),
 // so the beat stays steady even when the page is busy.
 window.Scales = window.Scales || {};

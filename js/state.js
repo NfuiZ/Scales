@@ -11,14 +11,8 @@ window.Scales = window.Scales || {};
     chordId: 'maj',
     naming: 'letters', // 'letters' (C D E) or 'solfege' (Do Ré Mi)
     fretLabels: 'notes', // 'notes' or 'intervals'
-    metro: { bpm: 90, sig: '4/4', sub: 1, accent: true },
-    rhythmId: '44',
     rhythmWork: null, // the rhythm being edited in the builder
-    myRhythms: [], // rhythms saved by the user
-    songKey: 'C',
-    songMode: 'major',
-    genreId: 'blues',
-    progress: { xp: 0, streak: 0, lastDay: null, lessons: {} },
+    progress: { xp: 0, combo: 0, lessons: {} }, // combo: right answers in a row
   };
 
   function load() {
@@ -41,6 +35,10 @@ window.Scales = window.Scales || {};
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
     listeners.forEach((fn) => fn(patch));
   };
+
+  /** Flame for right answers in a row: none below 5, white from 5, orange from 10, red from 20. */
+  S.flameColor = (n) => (n >= 20 ? 'red' : n >= 10 ? 'orange' : n >= 5 ? 'white' : null);
+  S.FLAME_PATH = 'M0,-14 C3,-8 10,-4 9,4 C8.5,10 4.5,13 0,13 C-4.5,13 -8.5,10 -9,4 C-9.5,-1 -6,-4 -4,-8 C-3,-4 -1.5,-2 0,-2 C1.5,-5 1,-10 0,-14 Z';
 
   /**
    * Level from total XP. Level 1 needs 100 XP, and each level needs 50 XP more

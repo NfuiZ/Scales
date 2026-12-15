@@ -277,7 +277,7 @@ window.Scales = window.Scales || {};
   };
 
   G.relativeMinor = () => {
-    const F = S.FIFTHS;
+    const F = FIFTHS;
     const i = pick([0, 1, 2, 3, 4, 9, 10, 11]);
     return choice({
       prompt: `What is the relative minor of <b>${kn(F.major[i])} major</b>?`,
@@ -301,6 +301,12 @@ window.Scales = window.Scales || {};
 
   // ---- Modes --------------------------------------------------------------------------
 
+  // Circle of fifths; the minor key on the same spoke is the relative minor.
+  const FIFTHS = {
+    major: ['C', 'G', 'D', 'A', 'E', 'B', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F'],
+    minor: ['A', 'E', 'B', 'F#', 'C#', 'G#', 'Eb', 'Bb', 'F', 'C', 'G', 'D'],
+  };
+
   const MODES = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian'];
   const MODE_NAMES = ['Ionian (major)', 'Dorian', 'Phrygian', 'Lydian', 'Mixolydian', 'Aeolian (minor)', 'Locrian'];
 
@@ -308,7 +314,7 @@ window.Scales = window.Scales || {};
     const parent = pick(['C', 'G', 'D', 'F', 'Bb', 'A']);
     const m = randInt(1, 6);
     const root = notesOf(parent, scaleIvls('major'))[m].note;
-    const F = S.FIFTHS.major;
+    const F = FIFTHS.major;
     const i = F.indexOf(parent);
     return choice({
       prompt: `<b>${nm(root)} ${MODE_NAMES[m]}</b> uses the same notes as which major scale?`,
