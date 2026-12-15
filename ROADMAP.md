@@ -56,7 +56,7 @@
 - [x] Note names: C D E / Do Ré Mi toggle, and a volume slider
 - [ ] Settings: left-handed fretboard, sound choice
 - [ ] Windows desktop app (`.exe`) with Tauri
-- [ ] iPhone: install from Safari as a home-screen app (PWA), works offline
+- [x] iPhone: install from Safari or Firefox as a home-screen app (PWA), works offline, online on GitHub Pages
 - [ ] Release a free version (GitHub Releases, itch.io)
 
 ## Ideas for later

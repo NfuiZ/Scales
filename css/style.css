@@ -26,6 +26,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   min-height: 100vh;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -55,7 +56,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .chip:hover { border-color: var(--ink); }
 
-main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+main {
+  max-width: 1240px; margin: 0 auto;
+  /* Keep clear of the iPhone notch and home bar. */
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
 
 /* ---- Home wheel --------------------------------------------------------- */
 

@@ -15,6 +15,8 @@ window.Scales = window.Scales || {};
   /** Create (or resume) the audio context. Browsers require a user click first. */
   function ensure() {
     if (!ctx) {
+      // iPhone: play sound even when the ring/silent switch is on silent.
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ctx.createDynamicsCompressor(); // keeps chords from clipping
       comp.threshold.value = -14;

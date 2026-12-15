@@ -51,6 +51,8 @@ python -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
+
+
 Currently available: **Scales & Modes**, **Chords** (both with the fretboard), and the **Rhythm Builder** (with polyrhythms), all with sound. The **Learn** path has 23 lessons in 9 units, a review of your mistakes, combo flames (5, 10 and 20 right answers in a row) and endless practice once the path is cleared. Next: badges and the Windows app (see the [roadmap](ROADMAP.md)).
 
 ## Project structure
@@ -58,7 +60,9 @@ Currently available: **Scales & Modes**, **Chords** (both with the fretboard), a
 ```
 index.html            App page
 css/style.css         Theme and layout
-img/icon.svg          App icon (snake scales with notes)
+img/                  App icon (snake scales with notes), SVG and PNG
+manifest.webmanifest  Makes the app installable on phones
+sw.js                 Offline copy of the app (service worker)
 js/theory.js          Notes, intervals, scales, modes, chords
 js/audio.js           Plucked-string sound engine (Web Audio API)
 js/state.js           Settings, progress and levels, saved locally
