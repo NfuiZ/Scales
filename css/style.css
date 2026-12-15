@@ -64,8 +64,14 @@ main {
 
 /* ---- Home wheel --------------------------------------------------------- */
 
+/* Home: the circle fills the screen (width or height, whichever is smaller) and sits in the middle. */
+main.view-home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .home { display: flex; flex-direction: column; align-items: center; }
-.wheel { width: min(640px, 92vw, calc(100vh - 140px)); min-width: 300px; height: auto; display: block; }
+.wheel { width: min(640px, 100%, calc(100vh - 130px)); width: min(640px, 100%, calc(100svh - 130px)); min-width: 280px; height: auto; display: block; }
+@media (max-width: 520px) {
+  main.view-home { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .slice-label { font-size: 22px; }
+}
 .naming-toggle { margin-top: 18px; font-size: 1rem; padding: 8px 20px; }
 .slice { cursor: pointer; text-decoration: none; }
 .slice-bg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; transition: fill .25s var(--ease); }
